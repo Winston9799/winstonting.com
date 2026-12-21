@@ -54,15 +54,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={openSans.variable}>
       <head />
       <body className="min-h-screen flex flex-col bg-[var(--background)]">
-        {/* Consent defaults first, then GTM — same script, so the order is guaranteed.
-            Loaded once the page has finished loading, so analytics never slows it down. */}
-        <Script id="gtm-init" strategy="lazyOnload">
+        {/* Consent defaults right away; Google Tag Manager (and the analytics it
+            runs) only once the visitor first scrolls, taps, clicks, types or
+            moves the mouse. Analytics then never competes with the page while
+            it loads. Events queued before that are sent when it arrives. */}
+        <Script id="gtm-init" strategy="afterInteractive">
           {`${CONSENT_BOOTSTRAP}
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','${GTM_ID}');
+            (function(w,d,i){
+              var done=false,ev=['scroll','pointerdown','touchstart','keydown','mousemove','wheel'];
+              function load(){
+                if(done)return;done=true;
+                ev.forEach(function(e){w.removeEventListener(e,load,{passive:true});});
+                w.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+                var j=d.createElement('script');j.async=true;
+                j.src='https://www.googletagmanager.com/gtm.js?id='+i;
+                d.head.appendChild(j);
+              }
+              ev.forEach(function(e){w.addEventListener(e,load,{passive:true});});
+            })(window,document,'${GTM_ID}');
           `}
         </Script>
         <noscript>

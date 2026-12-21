@@ -8,7 +8,10 @@
 
 import { useState, useRef, useEffect } from "react";
 import { NAV, NavItem } from "@/lib/nav";
-import SearchModal from "./SearchModal";
+import dynamic from "next/dynamic";
+
+// The search box's code (and its index) loads only the first time it opens.
+const SearchModal = dynamic(() => import("./SearchModal"), { ssr: false });
 
 // ─── EDIT SITE IDENTITY ───────────────────────────────────────────────────────
 const SITE_NAME = "Winston";
@@ -194,7 +197,7 @@ export default function SiteHeader() {
       </header>
 
       {mobileOpen && <MobileDrawer onClose={() => setMobileOpen(false)} />}
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && <SearchModal open onClose={() => setSearchOpen(false)} />}
     </>
   );
 }

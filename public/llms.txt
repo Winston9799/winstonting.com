@@ -1,0 +1,23 @@
+# Winston's Adventure
+
+> A personal, non-commercial travel website by Winston Ting. It features short travel films from the road, presented on an interactive globe: choose a place to watch its videos.
+
+The site has no partnerships, sponsorships, affiliate links or paid content. All videos, photographs and writing are original and may not be reproduced without permission.
+
+## Pages
+
+- [Home](https://www.winstonting.com/): Interactive globe of travel films, plus journals and exploration highlights.
+- [Contact](https://www.winstonting.com/contact): The best way to get in touch is a direct message on Instagram.
+
+## Travel films
+
+- France: Mont-Saint-Michel; the Eiffel Tower by day and by night, Paris.
+- Switzerland: Iseltwald on Lake Brienz; the Matterhorn from Zermatt.
+- Italy: Venice.
+- Istanbul, Türkiye: the cats of Istanbul.
+- Sweden: the northern lights.
+
+## Links
+
+- [Instagram](https://www.instagram.com/winstonting_1104/)
+- [Sitemap](https://www.winstonting.com/sitemap.xml)

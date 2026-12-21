@@ -6,7 +6,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import createGlobe from "cobe";
 import {
   DESTINATIONS,
   GLOBE_OPEN_EVENT,
@@ -289,138 +288,152 @@ export default function GlobeVideos() {
     const stage = stageRef.current;
     if (!canvas || !stage || !near) return;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    let w = stage.clientWidth;
-    let h = stage.clientHeight;
+    // cobe is loaded only now, when the globe comes into view, so its code
+    // is not downloaded or parsed while the page first loads.
+    let cancelled = false;
+    let teardown = () => {};
+    import("cobe").then(({ default: createGlobe }) => {
+      if (cancelled) return;
 
-    const globe = createGlobe(canvas, {
-      devicePixelRatio: dpr,
-      width: w,
-      height: h,
-      phi: view.current.phi,
-      theta: view.current.theta,
-      dark: 1,
-      diffuse: 1.25,
-      mapSamples: 16000,
-      mapBrightness: 6.5,
-      baseColor: [0.24, 0.21, 0.16],
-      markerColor: [0.96, 0.75, 0.22],
-      glowColor: [0.55, 0.42, 0.14],
-      markers: [],
-    });
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      let w = stage.clientWidth;
+      let h = stage.clientHeight;
 
-    const resize = new ResizeObserver(() => {
-      w = stage.clientWidth;
-      h = stage.clientHeight;
-      globe.update({ width: w, height: h });
-      // Re-aim only: keep the clip and whether it's playing (phones resize
-      // the page as the address bar hides).
-      if (activeRef.current !== null) aim(activeRef.current);
-    });
-    resize.observe(stage);
+      const globe = createGlobe(canvas, {
+        devicePixelRatio: dpr,
+        width: w,
+        height: h,
+        phi: view.current.phi,
+        theta: view.current.theta,
+        dark: 1,
+        diffuse: 1.25,
+        mapSamples: 16000,
+        mapBrightness: 6.5,
+        baseColor: [0.24, 0.21, 0.16],
+        markerColor: [0.96, 0.75, 0.22],
+        glowColor: [0.55, 0.42, 0.14],
+        markers: [],
+      });
 
-    let visible = true;
-    const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-    seen.observe(stage);
+      const resize = new ResizeObserver(() => {
+        w = stage.clientWidth;
+        h = stage.clientHeight;
+        globe.update({ width: w, height: h });
+        // Re-aim only: keep the clip and whether it's playing (phones resize
+        // the page as the address bar hides).
+        if (activeRef.current !== null) aim(activeRef.current);
+      });
+      resize.observe(stage);
 
-    // Drag to turn the globe (mouse or finger).
-    const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest(".globe-hot, .globe-card")) return;
-      drag.current = { x: e.clientX, y: e.clientY, phi: target.current.phi, theta: target.current.theta, moved: false };
-    };
-    const move = (e: PointerEvent) => {
-      const d = drag.current;
-      if (!d) return;
-      const dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (!d.moved && Math.hypot(dx, dy) < 6) return;
-      d.moved = true;
-      const per = 1 / (0.8 * (Math.min(w, h) / 2) * view.current.scale);
-      target.current.phi = d.phi + dx * per;
-      target.current.theta = Math.max(-1.2, Math.min(1.2, d.theta + dy * per));
-      base.current = target.current.phi;
-    };
-    const up = () => {
-      // Sway resumes from where the visitor left the globe.
-      if (drag.current?.moved) base.current = target.current.phi - Math.sin(performance.now() / 6000) * 0.35;
-      drag.current = null;
-    };
-    stage.addEventListener("pointerdown", down);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    window.addEventListener("pointercancel", up);
+      let visible = true;
+      const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+      seen.observe(stage);
 
-    let raf = 0;
-    const frame = () => {
+      // Drag to turn the globe (mouse or finger).
+      const down = (e: PointerEvent) => {
+        if ((e.target as HTMLElement).closest(".globe-hot, .globe-card")) return;
+        drag.current = { x: e.clientX, y: e.clientY, phi: target.current.phi, theta: target.current.theta, moved: false };
+      };
+      const move = (e: PointerEvent) => {
+        const d = drag.current;
+        if (!d) return;
+        const dx = e.clientX - d.x, dy = e.clientY - d.y;
+        if (!d.moved && Math.hypot(dx, dy) < 6) return;
+        d.moved = true;
+        const per = 1 / (0.8 * (Math.min(w, h) / 2) * view.current.scale);
+        target.current.phi = d.phi + dx * per;
+        target.current.theta = Math.max(-1.2, Math.min(1.2, d.theta + dy * per));
+        base.current = target.current.phi;
+      };
+      const up = () => {
+        // Sway resumes from where the visitor left the globe.
+        if (drag.current?.moved) base.current = target.current.phi - Math.sin(performance.now() / 6000) * 0.35;
+        drag.current = null;
+      };
+      stage.addEventListener("pointerdown", down);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
+
+      let raf = 0;
+      const frame = () => {
+        raf = requestAnimationFrame(frame);
+        if (!visible) return;
+        // Phone: once the card has slid in it covers the whole globe, so stop
+        // drawing it (keeps the video smooth on slower phones).
+        if (w < 768 && activeRef.current !== null && performance.now() - openedAt.current > 1800) return;
+        const v = view.current, t = target.current;
+        if (activeRef.current === null && !pointerInside.current && !drag.current && !reduced) {
+          // Sway gently either side of the places instead of spinning away.
+          t.phi = base.current + Math.sin(performance.now() / 6000) * 0.35;
+        }
+        const k = reduced ? 1 : 0.07;
+        v.phi += (t.phi - v.phi) * k;
+        v.theta += (t.theta - v.theta) * k;
+        v.scale += (t.scale - v.scale) * k;
+        v.sx += (t.sx - v.sx) * k;
+        v.sy += (t.sy - v.sy) * k;
+
+        globe.update({
+          phi: v.phi,
+          theta: v.theta,
+          scale: v.scale,
+          // cobe moves the globe by offset × scale / 2 (CSS px).
+          offset: [(2 * v.sx) / v.scale, (2 * v.sy) / v.scale],
+        });
+
+        // Pin each hotspot to its spot on the globe; hide labels that would
+        // overlap one already placed (the active one is placed first).
+        const R = 0.8 * (Math.min(w, h) / 2) * v.scale;
+        const cx = w / 2 + v.sx, cy = h / 2 + v.sy;
+        const placed: [number, number, number, number][] = [];
+        const pts = DESTINATIONS.map((d) => {
+          const p = project(d.lat, d.lng, v.phi, v.theta);
+          return { x: cx + p.x * R, y: cy - p.y * R, z: p.z };
+        });
+        const order = DESTINATIONS.map((d, i) => ({ i, p: project(d.lat, d.lng, v.phi, v.theta) }))
+          .sort((a, b) => (a.i === activeRef.current ? -1 : b.i === activeRef.current ? 1 : b.p.z - a.p.z));
+        for (const { i, p } of order) {
+          const el = hotRefs.current[i];
+          if (!el) continue;
+          const x = cx + p.x * R, y = cy - p.y * R;
+          const shown = p.z > 0.12 && x > -20 && x < w + 20 && y > -20 && y < h + 20;
+          el.style.transform = `translate(${x}px, ${y}px)`;
+          el.style.opacity = shown ? "1" : "0";
+          el.style.pointerEvents = shown ? "auto" : "none";
+          const label = el.lastElementChild as HTMLElement | null;
+          if (!label) continue;
+          const lw = label.offsetWidth;
+          const right: [number, number, number, number] = [x + 14, y - 12, x + 14 + lw, y + 12];
+          const left: [number, number, number, number] = [x - 14 - lw, y - 12, x - 14, y + 12];
+          // A label may not cover another label, nor another place's dot.
+          const free = (r: number[]) =>
+            !placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) &&
+            !pts.some((o, j) => j !== i && o.z > 0.12 && o.x + 8 > r[0] && o.x - 8 < r[2] && o.y + 8 > r[1] && o.y - 8 < r[3]);
+          if (shown && free(right)) { label.dataset.side = "right"; placed.push(right); }
+          else if (shown && free(left)) { label.dataset.side = "left"; placed.push(left); }
+          else label.dataset.side = "none";
+        }
+      };
       raf = requestAnimationFrame(frame);
-      if (!visible) return;
-      // Phone: once the card has slid in it covers the whole globe, so stop
-      // drawing it (keeps the video smooth on slower phones).
-      if (w < 768 && activeRef.current !== null && performance.now() - openedAt.current > 1800) return;
-      const v = view.current, t = target.current;
-      if (activeRef.current === null && !pointerInside.current && !drag.current && !reduced) {
-        // Sway gently either side of the places instead of spinning away.
-        t.phi = base.current + Math.sin(performance.now() / 6000) * 0.35;
-      }
-      const k = reduced ? 1 : 0.07;
-      v.phi += (t.phi - v.phi) * k;
-      v.theta += (t.theta - v.theta) * k;
-      v.scale += (t.scale - v.scale) * k;
-      v.sx += (t.sx - v.sx) * k;
-      v.sy += (t.sy - v.sy) * k;
 
-      globe.update({
-        phi: v.phi,
-        theta: v.theta,
-        scale: v.scale,
-        // cobe moves the globe by offset × scale / 2 (CSS px).
-        offset: [(2 * v.sx) / v.scale, (2 * v.sy) / v.scale],
-      });
 
-      // Pin each hotspot to its spot on the globe; hide labels that would
-      // overlap one already placed (the active one is placed first).
-      const R = 0.8 * (Math.min(w, h) / 2) * v.scale;
-      const cx = w / 2 + v.sx, cy = h / 2 + v.sy;
-      const placed: [number, number, number, number][] = [];
-      const pts = DESTINATIONS.map((d) => {
-        const p = project(d.lat, d.lng, v.phi, v.theta);
-        return { x: cx + p.x * R, y: cy - p.y * R, z: p.z };
-      });
-      const order = DESTINATIONS.map((d, i) => ({ i, p: project(d.lat, d.lng, v.phi, v.theta) }))
-        .sort((a, b) => (a.i === activeRef.current ? -1 : b.i === activeRef.current ? 1 : b.p.z - a.p.z));
-      for (const { i, p } of order) {
-        const el = hotRefs.current[i];
-        if (!el) continue;
-        const x = cx + p.x * R, y = cy - p.y * R;
-        const shown = p.z > 0.12 && x > -20 && x < w + 20 && y > -20 && y < h + 20;
-        el.style.transform = `translate(${x}px, ${y}px)`;
-        el.style.opacity = shown ? "1" : "0";
-        el.style.pointerEvents = shown ? "auto" : "none";
-        const label = el.lastElementChild as HTMLElement | null;
-        if (!label) continue;
-        const lw = label.offsetWidth;
-        const right: [number, number, number, number] = [x + 14, y - 12, x + 14 + lw, y + 12];
-        const left: [number, number, number, number] = [x - 14 - lw, y - 12, x - 14, y + 12];
-        // A label may not cover another label, nor another place's dot.
-        const free = (r: number[]) =>
-          !placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) &&
-          !pts.some((o, j) => j !== i && o.z > 0.12 && o.x + 8 > r[0] && o.x - 8 < r[2] && o.y + 8 > r[1] && o.y - 8 < r[3]);
-        if (shown && free(right)) { label.dataset.side = "right"; placed.push(right); }
-        else if (shown && free(left)) { label.dataset.side = "left"; placed.push(left); }
-        else label.dataset.side = "none";
-      }
-    };
-    raf = requestAnimationFrame(frame);
+      teardown = () => {
+        cancelAnimationFrame(raf);
+        resize.disconnect();
+        stage.removeEventListener("pointerdown", down);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
+        seen.disconnect();
+        globe.destroy();
+      };
+    });
 
     return () => {
-      cancelAnimationFrame(raf);
-      resize.disconnect();
-      stage.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
-      seen.disconnect();
-      globe.destroy();
+      cancelled = true;
+      teardown();
     };
   }, [aim, near]);
 
