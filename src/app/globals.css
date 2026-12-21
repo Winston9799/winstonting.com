@@ -317,7 +317,7 @@ body {
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
 /* Full-screen video: the card fills the screen; a bar on top has Back (to the
-   globe), sound and Exit full screen. */
+   video card, still playing) and sound. */
 .globe-card.is-open.is-full {
   position: fixed;
   inset: 0;

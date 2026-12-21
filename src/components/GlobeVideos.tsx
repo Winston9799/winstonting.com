@@ -98,7 +98,7 @@ export default function GlobeVideos() {
   // vertical phone videos.
   const [ratio, setRatio] = useState(16 / 10);
   // Full screen: the card grows to fill the screen (the same <video>, so it
-  // keeps playing). Uses the browser's real full screen where it exists;
+  // keeps playing); Back shrinks it to the card again, still playing. Uses the browser's real full screen where it exists;
   // on iPhone, which only allows that for bare videos, it fills the window.
   const [full, setFull] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -242,12 +242,21 @@ export default function GlobeVideos() {
     return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
-  // No page scrolling behind the full-screen video.
+  // No page scrolling behind the full-screen video, and on the way out put
+  // the page back where it was, so the video card is right there again
+  // (leaving the browser's full screen can jump the page to the top).
   useEffect(() => {
     if (!full) return;
+    const y = window.scrollY;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    return () => {
+      document.body.style.overflow = prev;
+      const restore = () => window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
+      restore();
+      requestAnimationFrame(restore);
+      setTimeout(restore, 250);
+    };
   }, [full]);
 
   const close = useCallback(() => {
@@ -572,8 +581,8 @@ export default function GlobeVideos() {
                     <button
                       type="button"
                       className="globe-back-btn"
-                      onClick={() => { exitFull(); close(); }}
-                      aria-label="Back to the globe"
+                      onClick={exitFull}
+                      aria-label="Back to the video card"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
                       <span>Back</span>
@@ -581,9 +590,6 @@ export default function GlobeVideos() {
                     <div className="flex gap-2">
                       <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
                         {muted ? <MutedIcon /> : <SoundIcon />}
-                      </button>
-                      <button type="button" className="globe-icon-btn" onClick={exitFull} aria-label="Exit full screen">
-                        <ShrinkIcon />
                       </button>
                     </div>
                   </div>
@@ -692,14 +698,6 @@ function ExpandIcon() {
   return (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ShrinkIcon() {
-  return (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
