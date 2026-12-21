@@ -262,9 +262,22 @@ body {
   .globe-card.is-open { transform: translate(0, -50%); }
 }
 /* The card follows the video's own shape (--r = width ÷ height, set by
-   GlobeVideos.tsx). Phones cap tall videos at 4:5 (--rm) so the globe stays
-   visible; desktop shows vertical videos as a tall card at their full shape. */
-.globe-card { aspect-ratio: var(--rm, 1.6); }
+   GlobeVideos.tsx), so a video is never cropped. On phones a vertical video
+   stands centred at the stage's full height. */
+.globe-card { aspect-ratio: var(--r, 1.6); }
+@media (max-width: 767px) {
+  .globe-card.is-portrait {
+    top: 12px;
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    height: calc(100% - 24px);
+    width: auto;
+    max-width: calc(100% - 24px);
+    transform: translate(-50%, 48px);
+  }
+  .globe-card.is-portrait.is-open { transform: translate(-50%, 0); }
+}
 @media (min-width: 768px) {
   .globe-card { aspect-ratio: var(--r, 1.6); max-height: 88%; }
   .globe-card.is-portrait {
