@@ -56,8 +56,8 @@ export const SEO = {
 
   chengduTrip: {
     title: "Chengdu Sep 2026",
-    description: "成都探索之旅 · 8天7夜 · September 2026 — a day-by-day itinerary covering pandas, temples, food, and culture in Chengdu, China.",
-    keywords: ["Chengdu itinerary", "Chengdu travel guide", "8 day Chengdu trip", "成都旅游攻略", "September 2026 Chengdu"],
+    description: "Chengdu Explorer's Journey · 8 days, 7 nights · September 2026 — a day-by-day itinerary covering pandas, temples, food, and culture in Chengdu, China.",
+    keywords: ["Chengdu itinerary", "Chengdu travel guide", "8 day Chengdu trip", "September 2026 Chengdu"],
     path: "/trip/chengdu-sep-2026",
     jsonLd: {
       "@context": "https://schema.org",

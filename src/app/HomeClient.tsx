@@ -114,16 +114,16 @@ export default function HomeClient() {
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-              旅程专栏与探索
+              Journals & Exploration
             </h2>
             <p className="text-sm text-neutral-400 mt-3">
-              记录旅程灵感，探索下一段值得期待的旅行
+              Notes from the road, and the next journey worth looking forward to
             </p>
           </div>
           <div className={`grid grid-cols-1 gap-6 ${SHOW_TRIP_PAGES ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             {[
               {
-                title: "成都探索之旅",
+                title: "Chengdu Explorer\u2019s Journey",
                 desc: "8 days across Chengdu's best cultural and nature spots. Including ancient alleys, giant pandas, and culinary adventures.",
                 href: "/trip/chengdu-sep-2026",
                 cta: "View Trip",
@@ -179,10 +179,10 @@ export default function HomeClient() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 text-center">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            旅居之选
+            Where to Stay
           </h2>
           <p className="text-sm text-neutral-300 mt-2">
-            每一程，用心挑选落脚之处
+            On every trip, a place to stay chosen with care
           </p>
         </div>
 

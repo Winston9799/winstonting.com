@@ -298,11 +298,11 @@ export default function GlobeVideos() {
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            影像足迹
+            Travel Films
           </h2>
           <p className="text-sm text-neutral-400 mt-3">
-            <span className="hidden md:inline">把鼠标移到地球上的地点，看看那里的风景</span>
-            <span className="md:hidden">点一下地球上的地点，看看那里的风景</span>
+            <span className="hidden md:inline">Point to a place on the globe to watch it on film</span>
+            <span className="md:hidden">Tap a place on the globe to watch it on film</span>
           </p>
         </div>
 
@@ -319,7 +319,7 @@ export default function GlobeVideos() {
               key={d.id}
               ref={(el) => { hotRefs.current[i] = el; }}
               type="button"
-              aria-label={`${d.name} ${d.nameEn}`}
+              aria-label={d.name}
               aria-pressed={active === i}
               className={`globe-hot${active === i ? " is-active" : ""}`}
               onPointerMove={(e) => pointedAt(e) && select(i)}
@@ -355,7 +355,7 @@ export default function GlobeVideos() {
                   <div>
                     {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
                     <h3 className="text-2xl md:text-3xl font-light text-white leading-tight">
-                      {dest.name} <span className="text-neutral-300">{dest.nameEn}</span>
+                      {dest.name}
                     </h3>
                     {dest.videos[clip]?.caption && (
                       <p className="text-xs text-neutral-300 mt-1">{dest.videos[clip].caption}</p>
@@ -367,7 +367,7 @@ export default function GlobeVideos() {
                         <button
                           key={n}
                           type="button"
-                          aria-label={`第 ${n + 1} 段视频`}
+                          aria-label={`Video ${n + 1}`}
                           onClick={() => setClip(n)}
                           className="w-7 h-7 grid place-items-center"
                         >
@@ -378,10 +378,10 @@ export default function GlobeVideos() {
                   )}
                 </div>
                 <div className="absolute top-3 right-3 flex gap-2">
-                  <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "打开声音" : "静音"}>
+                  <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
                     {muted ? <MutedIcon /> : <SoundIcon />}
                   </button>
-                  <button type="button" className="globe-icon-btn" onClick={close} aria-label="关闭">
+                  <button type="button" className="globe-icon-btn" onClick={close} aria-label="Close">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" strokeWidth={2} strokeLinecap="round" /></svg>
                   </button>
                 </div>
@@ -403,7 +403,7 @@ export default function GlobeVideos() {
                   : "border-white/10 text-neutral-300 bg-white/[0.03] hover:border-gold-400/60 hover:text-gold-300"
               }`}
             >
-              {d.name} <span className="text-neutral-500">{d.nameEn}</span>
+              {d.name}
               {d.videos.length > 1 && <span className="ml-1.5 text-xs text-gold-400/80">×{d.videos.length}</span>}
             </button>
           ))}
@@ -427,7 +427,7 @@ function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
   if (failed) {
     return (
       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_center,#1f1c14_0%,#0a0b0e_75%)]">
-        <p className="text-sm text-neutral-400">视频即将上线</p>
+        <p className="text-sm text-neutral-400">Video coming soon</p>
       </div>
     );
   }

@@ -24,10 +24,8 @@ export type DestinationVideo = {
 export type Destination = {
   /** Unique, lowercase; also the folder name under /public/videos/. */
   id: string;
-  /** Chinese name, shown first. */
+  /** Name shown on the globe, the buttons and the card. */
   name: string;
-  /** English name. */
-  nameEn: string;
   /** Small line above the title, e.g. the city or region. */
   subtitle?: string;
   lat: number;
@@ -38,50 +36,43 @@ export type Destination = {
 export const DESTINATIONS: Destination[] = [
   {
     id: "sweden",
-    name: "瑞典",
-    nameEn: "Sweden",
-    subtitle: "Stockholm · 斯德哥尔摩",
+    name: "Sweden",
+    subtitle: "Stockholm",
     lat: 59.33,
     lng: 18.07,
     videos: [{ src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg" }],
   },
   {
     id: "italy",
-    name: "意大利",
-    nameEn: "Italy",
-    subtitle: "Italia",
+    name: "Italy",
     lat: 42.5,
     lng: 12.5,
     videos: [
-      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venezia · 威尼斯" },
+      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venice" },
     ],
   },
   {
     id: "switzerland",
-    name: "瑞士",
-    nameEn: "Switzerland",
-    subtitle: "Schweiz · Suisse",
+    name: "Switzerland",
     lat: 46.8,
     lng: 8.23,
     videos: [
-      { src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg", caption: "Iseltwald · 伊瑟尔特瓦尔德" },
+      { src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg", caption: "Iseltwald" },
     ],
   },
   {
     id: "france",
-    name: "法国",
-    nameEn: "France",
+    name: "France",
     lat: 46.6,
     lng: 2.4,
     videos: [
-      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel · 圣米歇尔山" },
+      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel" },
     ],
   },
   {
     id: "istanbul",
-    name: "伊斯坦布尔",
-    nameEn: "Istanbul",
-    subtitle: "Türkiye · 土耳其",
+    name: "Istanbul",
+    subtitle: "Türkiye",
     lat: 41.01,
     lng: 28.98,
     videos: [{ src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg" }],

@@ -31,7 +31,7 @@ const ALL_NAV: NavItem[] = [
     columns: [
       {
         links: [
-          { label: "Chengdu Sep 2026", href: "/trip/chengdu-sep-2026", desc: "成都探索之旅 · 8天7夜" },
+          { label: "Chengdu Sep 2026", href: "/trip/chengdu-sep-2026", desc: "Chengdu Explorer\u2019s Journey · 8 days, 7 nights" },
         ],
       },
     ],
