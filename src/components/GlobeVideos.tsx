@@ -82,7 +82,11 @@ export default function GlobeVideos() {
   const hotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
-  const [muted, setMuted] = useState(true);
+  // Videos wait for the play button; pressing it plays with sound, and the
+  // speaker button mutes. Once playing, the next video of the same place
+  // follows on its own; a new place starts paused again.
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
   // The card takes each video's own shape (width ÷ height), read from the
   // video file itself, so nothing is cropped: wide for landscape, tall for
   // vertical phone videos.
@@ -131,6 +135,7 @@ export default function GlobeVideos() {
     activeRef.current = i;
     setActive(i);
     setClip(0);
+    setPlaying(false);
     aim(i);
   }, [aim]);
 
@@ -143,6 +148,7 @@ export default function GlobeVideos() {
   const close = useCallback(() => {
     activeRef.current = null;
     setActive(null);
+    setPlaying(false);
     target.current = { ...HOME, phi: nearestAngle(view.current.phi, base.current) };
   }, []);
 
@@ -347,6 +353,8 @@ export default function GlobeVideos() {
                   poster={dest.videos[clip]?.poster}
                   loop={dest.videos.length === 1}
                   muted={muted}
+                  playing={playing}
+                  onPlaying={setPlaying}
                   onEnded={() => setClip((c) => (c + 1) % dest.videos.length)}
                   onShape={setRatio}
                 />
@@ -413,17 +421,28 @@ export default function GlobeVideos() {
   );
 }
 
-function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
-  src?: string; poster?: string; loop: boolean; muted: boolean; onEnded: () => void;
-  onShape: (ratio: number) => void;
+function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onShape }: {
+  src?: string; poster?: string; loop: boolean; muted: boolean;
+  playing: boolean; onPlaying: (playing: boolean) => void;
+  onEnded: () => void; onShape: (ratio: number) => void;
 }) {
   const [failed, setFailed] = useState(!src);
   const ref = useRef<HTMLVideoElement>(null);
-  // Set .muted directly: React doesn't reliably keep the attribute in sync,
-  // and browsers only autoplay muted video.
+  // Set .muted directly: React doesn't reliably keep the attribute in sync.
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
   }, [muted]);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (playing) {
+      // A browser may refuse sound without a fresh tap (e.g. the next video
+      // on an iPhone): fall back to showing the play button.
+      v.play().catch(() => onPlaying(false));
+    } else {
+      v.pause();
+    }
+  }, [playing, onPlaying]);
   if (failed) {
     return (
       <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_center,#1f1c14_0%,#0a0b0e_75%)]">
@@ -432,23 +451,35 @@ function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
     );
   }
   return (
-    <video
-      ref={ref}
-      className="absolute inset-0 w-full h-full object-cover"
-      src={src}
-      poster={poster}
-      autoPlay
-      muted={muted}
-      loop={loop}
-      playsInline
-      preload="auto"
-      onEnded={onEnded}
-      onLoadedMetadata={(e) => {
-        const { videoWidth: w, videoHeight: h } = e.currentTarget;
-        if (w && h) onShape(w / h);
-      }}
-      onError={() => { setFailed(true); onShape(16 / 10); }}
-    />
+    <>
+      <video
+        ref={ref}
+        className="absolute inset-0 w-full h-full object-cover cursor-pointer"
+        src={src}
+        poster={poster}
+        muted={muted}
+        loop={loop}
+        playsInline
+        preload="metadata"
+        onClick={() => onPlaying(!playing)}
+        // Reaching the end also fires "pause"; that is not the visitor pausing.
+        onPause={(e) => !e.currentTarget.ended && onPlaying(false)}
+        onPlay={() => onPlaying(true)}
+        onEnded={onEnded}
+        onLoadedMetadata={(e) => {
+          const { videoWidth: w, videoHeight: h } = e.currentTarget;
+          if (w && h) onShape(w / h);
+        }}
+        onError={() => { setFailed(true); onShape(16 / 10); }}
+      />
+      {!playing && (
+        <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
+          <svg viewBox="0 0 24 24" className="w-7 h-7 translate-x-[2px]" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
+          </svg>
+        </button>
+      )}
+    </>
   );
 }
 
