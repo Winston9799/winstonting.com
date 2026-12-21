@@ -133,8 +133,8 @@ export default function HomeClient() {
               a place brings up the films recorded there, so the collection can be explored the way a trip is
               planned: by place first. Some places hold more than one film, and new destinations are added as new
               journeys are made. Films play with sound and can be opened full screen; on a phone, landscape films
-              look best with the phone turned sideways. Every place can also be found through the search box at
-              the top of the page, by country, city or landmark.
+              look best with the phone turned sideways. On a computer, every place can also be found through the
+              search at the top of the page, by country, city or landmark.
             </p>
             <p>
               Every clip is original footage, kept short and lightly edited so that the place itself stays in
