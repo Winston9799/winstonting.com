@@ -10,10 +10,8 @@
 // title/description fall back to the site-wide default in layout.tsx,
 // keywords/canonical/jsonLd are simply omitted from the page if left blank.
 //
-// Note: the site is currently set to noindex (see layout.tsx's `robots`) —
-// none of this affects search rankings until that's turned off, but title/
-// description still show in the browser tab and in link previews (social,
-// iMessage, etc.) regardless of indexing.
+// The site is open to search engines (see layout.tsx's `robots`), so these
+// titles and descriptions are what shows up in search results.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const SITE_URL = "https://www.winstonting.com";
@@ -31,15 +29,15 @@ export const SEO = {
   home: {
     title: "Winston Travels",
     description:
-      "Personal travel reference and itineraries — explore Winston's upcoming and past adventures, starting with an 8-day trip to Chengdu, China.",
-    keywords: ["Winston travels", "travel itinerary", "Chengdu trip", "travel blog", "China travel guide"],
+      "Winston's travel films from the road — point to a place on an interactive globe and watch short videos from France, Italy, Switzerland, Sweden and Istanbul.",
+    keywords: ["Winston travels", "travel videos", "travel films", "travel blog", "Europe travel", "Mont-Saint-Michel"],
     path: "/",
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "Winston Travels",
       url: SITE_URL,
-      description: "Personal travel reference and itineraries.",
+      description: "Travel films and notes from the road.",
     },
   },
 
@@ -58,8 +56,8 @@ export const SEO = {
 
   chengduTrip: {
     title: "Chengdu Sep 2026",
-    description: "成都探索之旅 · 8天7夜 · September 2026 — a day-by-day itinerary covering pandas, temples, food, and culture in Chengdu, China.",
-    keywords: ["Chengdu itinerary", "Chengdu travel guide", "8 day Chengdu trip", "成都旅游攻略", "September 2026 Chengdu"],
+    description: "Chengdu Explorer's Journey · 8 days, 7 nights · September 2026 — a day-by-day itinerary covering pandas, temples, food, and culture in Chengdu, China.",
+    keywords: ["Chengdu itinerary", "Chengdu travel guide", "8 day Chengdu trip", "September 2026 Chengdu"],
     path: "/trip/chengdu-sep-2026",
     jsonLd: {
       "@context": "https://schema.org",

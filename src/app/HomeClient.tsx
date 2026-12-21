@@ -1,9 +1,11 @@
 // ─── HOMEPAGE CONTENT ─────────────────────────────────────────────────────────
-// Dark/gold rebrand — Hero → Explore cards → Hotel showcase.
+// Dark/gold rebrand — Hero → Globe videos → Explore cards → Hotel showcase.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
 import { useState, useEffect } from "react";
+import GlobeVideos from "@/components/GlobeVideos";
+import { SHOW_TRIP_PAGES } from "@/lib/features";
 
 const EXTS = ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG"];
 function nextSrc(src: string): string | null {
@@ -87,12 +89,13 @@ export default function HomeClient() {
                 Winston&rsquo;s Adventure
               </h1>
               <p className="text-lg sm:text-xl text-neutral-300 font-medium max-w-2xl leading-relaxed">
-                Next Adventure - Chengdu, China, a city full of heritage, culinary artistry, and modern design culture.
+                Short films from the road, from Mont-Saint-Michel to Istanbul. Point to a place on the globe and travel along.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-8">
-              <a className="btn-luxury-cta px-8 py-3.5" href="/trip/chengdu-sep-2026">
-                <span>View Itinerary</span>
+              {/* While the itinerary is hidden, the button leads to the globe instead. */}
+              <a className="btn-luxury-cta px-8 py-3.5" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
+                <span>{SHOW_TRIP_PAGES ? "View Itinerary" : "Explore"}</span>
                 <ArrowIcon />
               </a>
             </div>
@@ -102,25 +105,29 @@ export default function HomeClient() {
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-midnight to-transparent pointer-events-none" />
       </section>
 
+      {/* ── GLOBE VIDEOS (places live in src/lib/destinations.ts) ─────────── */}
+      <GlobeVideos />
+
       {/* ── EXPLORE ───────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-24 bg-midnight overflow-hidden" id="explore-section">
         <div className="absolute top-12 left-1/3 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="text-center mb-10">
             <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-              旅程专栏与探索
+              Journals & Exploration
             </h2>
             <p className="text-sm text-neutral-400 mt-3">
-              记录旅程灵感，探索下一段值得期待的旅行
+              Notes from the road, and the next journey worth looking forward to
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 gap-6 ${SHOW_TRIP_PAGES ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             {[
               {
-                title: "成都探索之旅",
+                title: "Chengdu Explorer\u2019s Journey",
                 desc: "8 days across Chengdu's best cultural and nature spots. Including ancient alleys, giant pandas, and culinary adventures.",
                 href: "/trip/chengdu-sep-2026",
                 cta: "View Trip",
+                trip: true,
               },
               {
                 title: "Next Destination",
@@ -136,7 +143,7 @@ export default function HomeClient() {
                 cta: "Reach out",
                 noMobileGold: true,
               },
-            ].map((card) => (
+            ].filter((card) => SHOW_TRIP_PAGES || !card.trip).map((card) => (
               <article key={card.title}
                 className="relative group rounded-2xl glass-card card-sweep p-8 transition-all duration-300 ease-out hover:shadow-2xl hover:shadow-gold-500/10 flex flex-col justify-between overflow-hidden">
                 <div className="space-y-4">
@@ -172,10 +179,10 @@ export default function HomeClient() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 text-center">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            旅居之选
+            Where to Stay
           </h2>
           <p className="text-sm text-neutral-300 mt-2">
-            每一程，用心挑选落脚之处
+            On every trip, a place to stay chosen with care
           </p>
         </div>
 
