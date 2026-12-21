@@ -33,8 +33,8 @@ export default function CookieBanner() {
     >
       <p className="text-sm font-semibold text-white">Cookies on this site</p>
       <p className="mt-2 text-xs leading-relaxed text-neutral-400">
-        This personal site uses Google Analytics and Microsoft Clarity to understand how it&rsquo;s
-        used. With your permission they set cookies; nothing is used for advertising.{" "}
+        This site uses analytics cookies to understand how it&rsquo;s used. Nothing is used for
+        advertising.{" "}
         <a href="#disclaimer" className="underline underline-offset-2 hover:text-neutral-200">Learn more</a>
       </p>
       <div className="mt-4 flex gap-3 justify-end">

@@ -137,51 +137,22 @@ export default function SiteFooter() {
         <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-500 space-y-3">
           <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400">Disclaimer</p>
           <p>
-            This is a personal, non-commercial website. All videos, photographs and writing reflect my own
-            travels and views and are shared for personal purposes only. I have no partnerships, sponsorships,
-            affiliate arrangements or other business relationships with any destination, brand or service
-            that appears on this site, and nothing here is paid or promotional content.
+            This is a personal, non-commercial website. All videos, photographs and writing reflect the
+            author&rsquo;s own travels and views and are shared for personal purposes only. The site has no
+            partnerships, sponsorships, affiliate arrangements or other business relationships with any
+            destination, brand or service that appears on it, and none of its content is paid or promotional.
           </p>
           <p>
-            To understand how the site is used and how it performs in search, it uses Google Analytics 4 and
-            Microsoft Clarity (both through Google Tag Manager) and Google Search Console. These services collect
-            usage information such as the pages you visit, clicks and scrolling, your device and browser, and
-            your approximate location; Clarity may also record anonymised replays of how pages are used. Cookies
-            are set only if you accept them in the cookie banner, and you can change your choice at any time
-            under &ldquo;Cookie settings&rdquo; below. This information is used only in aggregate to improve the
-            site; it is not sold or used for advertising. You can also block or delete cookies in your browser
-            settings, or opt out with the{" "}
-            <a
-              href="https://tools.google.com/dlpage/gaoptout"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
-            >
-              Google Analytics opt-out add-on
-            </a>
-            . Learn more about{" "}
-            <a
-              href="https://policies.google.com/technologies/partner-sites"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
-            >
-              how Google uses information from sites that use its services
-            </a>{" "}
-            and the{" "}
-            <a
-              href="https://privacy.microsoft.com/privacystatement"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
-            >
-              Microsoft Privacy Statement
-            </a>
-            .
+            The site uses analytics and search-performance tools to understand how it is used. With your
+            consent, these tools may set cookies and collect usage information such as pages visited,
+            interactions, device and browser type, and approximate location. This information is reviewed only
+            in aggregate to improve the site; it is not sold or used for advertising. You can change your choice
+            at any time under &ldquo;Cookie settings&rdquo; below, or block and delete cookies in your browser
+            settings.
           </p>
           <p>
-            Travel details may change and are provided for general interest only. All original content is
-            the property of {COPYRIGHT} and may not be reproduced without permission.
+            Travel details may change and are provided for general interest only. All original content is the
+            property of {COPYRIGHT} and may not be reproduced without permission.
           </p>
         </div>
 

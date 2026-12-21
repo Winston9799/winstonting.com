@@ -154,6 +154,48 @@ export default function GlobeVideos() {
     aim(i);
   }, [aim]);
 
+  // Sideways-scrolling place row: which ends have more tags hidden past them
+  // (shows an arrow + fade on that side), and a one-time nudge the first time
+  // the row comes into view so it's clear it can be swiped.
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const row = chipsRef.current;
+    if (!row) return;
+    const update = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      setMore({ left: row.scrollLeft > 4, right: row.scrollLeft < max - 4 });
+    };
+    update();
+    row.addEventListener("scroll", update, { passive: true });
+    const resize = new ResizeObserver(update);
+    resize.observe(row);
+
+    let nudged = false;
+    const timers: number[] = [];
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || nudged) return;
+      nudged = true;
+      seen.disconnect();
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced || row.scrollWidth <= row.clientWidth || row.scrollLeft > 0) return;
+      timers.push(window.setTimeout(() => row.scrollTo({ left: 56, behavior: "smooth" }), 600));
+      timers.push(window.setTimeout(() => row.scrollTo({ left: 0, behavior: "smooth" }), 1300));
+    }, { threshold: 1 });
+    seen.observe(row);
+
+    return () => {
+      row.removeEventListener("scroll", update);
+      resize.disconnect();
+      seen.disconnect();
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
+  const scrollChips = (dir: 1 | -1) => {
+    const row = chipsRef.current;
+    row?.scrollBy({ left: dir * row.clientWidth * 0.7, behavior: "smooth" });
+  };
+
   // Keep the chosen place's tag in view in the sideways-scrolling row.
   useEffect(() => {
     const row = chipsRef.current;
@@ -398,7 +440,11 @@ export default function GlobeVideos() {
         </div>
 
         {/* Places: one row above the globe; scrolls sideways when it doesn't fit. */}
-        <div ref={chipsRef} className="globe-chips mb-5 -mx-6 md:mx-0 overflow-x-auto">
+        <div className="relative mb-5 -mx-6 md:mx-0">
+        <div
+          ref={chipsRef}
+          className={`globe-chips overflow-x-auto${more.left ? " more-left" : ""}${more.right ? " more-right" : ""}`}
+        >
           <div className="flex gap-2 w-max mx-auto px-6 md:px-0">
             {DESTINATIONS.map((d, i) => (
               <button
@@ -418,6 +464,17 @@ export default function GlobeVideos() {
               </button>
             ))}
           </div>
+        </div>
+          {more.left && (
+            <button type="button" className="globe-chips-arrow is-left left-1 md:-left-3" onClick={() => scrollChips(-1)} aria-label="Show earlier places">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          )}
+          {more.right && (
+            <button type="button" className="globe-chips-arrow is-right right-1 md:-right-3" onClick={() => scrollChips(1)} aria-label="Show more places">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          )}
         </div>
 
         <div
