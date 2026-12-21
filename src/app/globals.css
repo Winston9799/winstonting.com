@@ -374,14 +374,44 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 }
 .globe-back-btn:hover { border-color: #f6be39; color: #f6be39; }
 
-/* Place tags above the globe: one row, scrolls sideways on narrow screens
-   with the edges fading out, and no scrollbar. */
+/* Place tags above the globe: one row that scrolls sideways when it doesn't
+   fit. A side with more tags past it fades out and gets an arrow button. */
 .globe-chips {
   scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  --fade-l: 0px;
+  --fade-r: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
 }
 .globe-chips::-webkit-scrollbar { display: none; }
-@media (min-width: 768px) {
-  .globe-chips { -webkit-mask-image: none; mask-image: none; }
+.globe-chips.more-left { --fade-l: 56px; }
+.globe-chips.more-right { --fade-r: 56px; }
+.globe-chips-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #f6be39;
+  background: rgba(10, 11, 14, 0.85);
+  border: 1px solid rgba(246, 190, 57, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  animation: chipsArrowNudge 1.6s ease-in-out 3;
+}
+.globe-chips-arrow.is-left { animation-name: chipsArrowNudgeLeft; }
+.globe-chips-arrow:hover { background: #f6be39; color: #0a0b0e; }
+@keyframes chipsArrowNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+@keyframes chipsArrowNudgeLeft {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-chips-arrow { animation: none; }
 }
