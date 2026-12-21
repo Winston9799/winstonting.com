@@ -1,7 +1,7 @@
 // ─── CONTACT PAGE ─────────────────────────────────────────────────────────────
-// There's no backend: the form validates client-side, then hands off to the
-// user's mail client via a `mailto:` link (see handleSubmit). That's why there
-// is no server action, API route, or fetch() call here — nothing to send it to.
+// The form validates client-side, then POSTs to /api/contact, which emails the
+// message to the site owner (see src/app/api/contact/route.ts). The owner's
+// real inbox is never shown here: it lives in a server environment variable.
 // Split out from page.tsx (a Server Component, for the page <Metadata>) since
 // this needs "use client" for form state.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -11,10 +11,13 @@ import { useRef, useState } from "react";
 import { SOCIALS } from "@/lib/socials";
 
 // ─── EDIT CONTACT DETAILS ──────────────────────────────────────────────────
-const CONTACT_EMAIL   = "your@email.com";     // replace with your email
+// Public address shown on the page. Set up forwarding for it to your real
+// inbox with an email-forwarding service; set to null to hide the Email block.
+const PUBLIC_EMAIL: string | null = "hello@winstonting.com";
 const CONTACT_HEADING = "Get in Touch";
 const CONTACT_SUBTEXT = "Drop me a message, follow along, or just say hi.";
-const MIN_MESSAGE_LENGTH = 100;               // guards against one-line "hi" spam via mailto
+const MIN_MESSAGE_LENGTH = 20;                // keep in sync with src/app/api/contact/route.ts
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // ──────────────────────────────────────────────────────────────────────────
 
 // Social icon SVGs (same set as SiteFooter)
@@ -75,23 +78,28 @@ export default function ContactClient() {
   const subjectRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
+  const companyRef = useRef<HTMLInputElement>(null); // honeypot
   const [nameError, setNameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const [subjectError, setSubjectError] = useState<string | null>(null);
   const [messageError, setMessageError] = useState<string | null>(null);
-  const [shake, setShake] = useState<{ name?: boolean; subject?: boolean; message?: boolean }>({});
+  const [shake, setShake] = useState<{ name?: boolean; email?: boolean; subject?: boolean; message?: boolean }>({});
   const [submitted, setSubmitted] = useState(false);
   const [sent, setSent] = useState(false);
 
   // Briefly flags a field as "shaking" (see .shake-error keyframes below) to
   // draw the eye to it, then clears the flag so the CSS animation can replay
   // on the next invalid submit.
-  function triggerShake(field: "name" | "subject" | "message") {
+  function triggerShake(field: "name" | "email" | "subject" | "message") {
     setShake((s) => ({ ...s, [field]: true }));
     setTimeout(() => setShake((s) => ({ ...s, [field]: false })), 450);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (sending) return;
 
     const nameVal = nameRef.current?.value.trim() ?? "";
     const emailVal = emailRef.current?.value.trim() ?? "";
@@ -108,6 +116,15 @@ export default function ContactClient() {
       firstInvalid ??= nameRef.current;
     } else {
       setNameError(null);
+    }
+
+    if (!EMAIL_RE.test(emailVal)) {
+      setEmailError(emailVal ? "Please enter a valid email address." : "Please enter your email so I can reply.");
+      triggerShake("email");
+      hasError = true;
+      firstInvalid ??= emailRef.current;
+    } else {
+      setEmailError(null);
     }
 
     if (!subjectVal) {
@@ -139,18 +156,32 @@ export default function ContactClient() {
       return;
     }
 
-    // No backend to POST to — build a mailto: link and let the visitor's own
-    // mail client send it. This opens their mail app; it does not confirm delivery.
-    const mailSubject = encodeURIComponent(`${subjectVal} — from ${nameVal}`);
-    const mailBody = encodeURIComponent(`${messageVal}${emailVal ? `\n\n— ${nameVal} (${emailVal})` : `\n\n— ${nameVal}`}`);
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${mailSubject}&body=${mailBody}`;
+    setSendError(null);
+    setSending(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: nameVal,
+          email: emailVal,
+          subject: subjectVal,
+          message: messageVal,
+          company: companyRef.current?.value ?? "",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Your message couldn't be sent. Please try again later.");
 
-    setSubmitted(true);
-    setSent(true);
-    setTimeout(() => {
       formRef.current?.reset();
-      setSent(false);
-    }, 3000);
+      setSubmitted(true);
+      setSent(true);
+      setTimeout(() => setSent(false), 3000);
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : "Your message couldn't be sent. Please try again later.");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -189,8 +220,13 @@ export default function ContactClient() {
                 </svg>
                 <div>
                   <p className="font-medium text-white">Thank you for your submission.</p>
-                  <p className="text-xs text-zinc-400 mt-0.5">We will get in touch with you shortly.</p>
+                  <p className="text-xs text-zinc-400 mt-0.5">I&rsquo;ll get back to you by email soon.</p>
                 </div>
+              </div>
+            )}
+            {sendError && (
+              <div role="alert" className="mb-6 p-4 rounded-xl bg-[#1b1214] border border-rose-500/50 text-rose-300 text-sm">
+                {sendError}
               </div>
             )}
 
@@ -213,7 +249,7 @@ export default function ContactClient() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zinc-300 mb-2" htmlFor="email">
-                    Email
+                    Email <span className="text-[#d4a017] font-semibold" title="Required">*</span>
                   </label>
                   <input
                     ref={emailRef}
@@ -221,8 +257,10 @@ export default function ContactClient() {
                     name="email"
                     type="email"
                     placeholder="your@email.com"
-                    className={fieldClasses(false, false)}
+                    className={fieldClasses(!!emailError, !!shake.email)}
+                    onChange={() => setEmailError(null)}
                   />
+                  {emailError && <p className="text-xs text-rose-400 mt-1.5">{emailError}</p>}
                 </div>
               </div>
 
@@ -272,13 +310,19 @@ export default function ContactClient() {
                 </div>
               </div>
 
+              {/* Honeypot: hidden from people, tempting to bots */}
+              <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden">
+                <label htmlFor="company">Company</label>
+                <input ref={companyRef} id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
+
               <div className="pt-2">
                 <button
                   type="submit"
                   className="group relative inline-flex items-center justify-center font-medium text-sm px-8 py-3.5 rounded-full border border-zinc-700/80 bg-[#16171d] text-white hover:bg-[#d4a017] hover:text-black hover:border-[#d4a017] shadow-md hover:shadow-[0_0_24px_rgba(212,160,23,0.35)] transition-all duration-300 cursor-pointer disabled:opacity-70"
-                  disabled={sent}
+                  disabled={sent || sending}
                 >
-                  {sent ? "Sent ✓" : "Send Message"}
+                  {sending ? "Sending…" : sent ? "Sent ✓" : "Send Message"}
                 </button>
               </div>
             </form>
@@ -286,17 +330,19 @@ export default function ContactClient() {
 
           {/* ── Sidebar: email + socials ── */}
           <div className="lg:col-span-5 lg:pl-10 space-y-10">
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-3">
-                Email
-              </span>
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="text-[15px] font-medium text-white hover:text-[#d4a017] transition-colors break-all"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </div>
+            {PUBLIC_EMAIL && (
+              <div>
+                <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-3">
+                  Email
+                </span>
+                <a
+                  href={`mailto:${PUBLIC_EMAIL}`}
+                  className="text-[15px] font-medium text-white hover:text-[#d4a017] transition-colors break-all"
+                >
+                  {PUBLIC_EMAIL}
+                </a>
+              </div>
+            )}
 
             <div>
               <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-5">
