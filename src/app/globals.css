@@ -383,6 +383,32 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 .globe-chips::-webkit-scrollbar { display: none; }
 .globe-chips.more-left { --fade-l: 56px; }
 .globe-chips.more-right { --fade-r: 56px; }
+/* Globe zoom: + / − stacked in the stage's bottom-left corner. */
+.globe-zoom {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(10, 11, 14, 0.85);
+  border: 1px solid rgba(246, 190, 57, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+}
+.globe-zoom button {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #f6be39;
+  transition: background-color 0.15s, color 0.15s;
+}
+.globe-zoom button + button { border-top: 1px solid rgba(246, 190, 57, 0.2); }
+.globe-zoom button:hover { background: rgba(246, 190, 57, 0.12); color: #f7d088; }
+.globe-zoom button:active { background: rgba(246, 190, 57, 0.22); }
+
 .globe-chips-arrow {
   position: absolute;
   top: 50%;
