@@ -122,25 +122,23 @@ export default function HomeClient() {
           </h2>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
-              Winston&rsquo;s Adventure is a personal collection of short travel films recorded on journeys through
-              Europe and beyond. Each film captures a single, unhurried moment from a place: the tide around
-              Mont-Saint-Michel, the Eiffel Tower by day and after dark, the lakeside pier at Iseltwald on Lake
-              Brienz, the Matterhorn above Zermatt, the canals of Venice, the street cats of Istanbul and the
-              northern lights over Sweden.
+              Winston&rsquo;s Adventure is a personal collection of short travel films gathered from journeys
+              around the world. Each film captures a single, unhurried moment from a place: a famous landmark at
+              dusk, a quiet lakeside morning, a mountain above the clouds, a city street as it wakes up, or the
+              sky lit up on a winter night.
             </p>
             <p>
-              The films are arranged on an interactive globe rather than in a list. Turning the globe and choosing
-              a place brings up the films recorded there, so the collection can be explored the way a trip is
-              planned: by place first. Some places hold more than one film, and new destinations are added as new
-              journeys are made. Films play with sound and can be opened full screen; on a phone, landscape films
-              look best with the phone turned sideways. On a computer, every place can also be found through the
-              search at the top of the page, by country, city or landmark.
+              Rather than a list, the films live on an interactive globe. Turn it, choose a place, and the films
+              recorded there appear, so the collection can be explored the way a trip is planned: by place first.
+              Some places hold more than one film, and new destinations are added as new journeys are made. Films
+              play with sound and can be opened full screen; on a phone, landscape films look best with the phone
+              turned sideways. On a computer, places can also be found through the search at the top of the page.
             </p>
             <p>
-              Every clip is original footage, kept short and lightly edited so that the place itself stays in
-              focus. The site is non-commercial, with no sponsors, partnerships or affiliate links, so nothing
-              here is promotional: each place appears simply because it was worth filming. Questions about any of
-              the places featured are welcome on Instagram.
+              Every clip is original footage, kept short and lightly edited so the place itself stays in focus.
+              The site is non-commercial, with no sponsors, partnerships or affiliate links. Each place appears
+              simply because it was worth filming. Questions about any of the places featured are always welcome
+              on Instagram.
             </p>
           </div>
         </div>
