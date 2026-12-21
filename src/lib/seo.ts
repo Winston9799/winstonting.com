@@ -43,7 +43,7 @@ export const SEO = {
 
   contact: {
     title: "Contact Me",
-    description: "Get in touch with Winston — questions, collaborations, or travel itinerary inquiries.",
+    description: "Get in touch with Winston on Instagram — questions, collaborations, or just to say hi.",
     keywords: ["contact Winston", "travel inquiries", "collaborate"],
     path: "/contact",
     jsonLd: {
