@@ -122,21 +122,20 @@ export default function HomeClient() {
           </h2>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
-              Winston&rsquo;s Adventure is a personal collection of short travel films gathered from journeys
-              around the world. Each film captures a single, unhurried moment from a place, just as it felt to be
+              Winston&rsquo;s Adventure is a collection of short travel films from places around the world.
+              No grand narration, no heavy editing: just a few quiet moments from each place, as it felt to be
               there.
             </p>
             <p>
-              The idea is simple: to keep the best moments of travel from fading. Photos and memories blur over
-              time, but a short film holds on to the light, the sound and the mood of a place. This site is a
-              way to save those moments, look back on them, and share them with anyone who enjoys seeing the
-              world. New places are added as new journeys are made.
+              Travel moments have a way of slipping away. The light, the sounds, the feeling of arriving
+              somewhere new. These films are here to hold on to them, to revisit them, and to share them with
+              anyone who enjoys a little wanderlust. New places arrive whenever a new journey does.
             </p>
             <p>
-              Every clip is original footage, kept short and lightly edited so the place itself stays in focus.
-              The site is non-commercial, with no sponsors, partnerships or affiliate links. Each place appears
-              simply because it was worth filming. Questions about any of the places featured are always welcome
-              on Instagram.
+              Every clip is original footage, kept short and simple so the place can speak for itself. The site
+              is entirely non-commercial, with no sponsors, partnerships or affiliate links. Every place is here
+              for one reason only: it was worth filming. Questions about any of them are always welcome on
+              Instagram.
             </p>
           </div>
         </div>
