@@ -3,10 +3,10 @@
 // header/footer chrome around whatever page is active.
 // ─────────────────────────────────────────────────────────────────────────────
 import type { Metadata } from "next";
-import { Noto_Sans_SC } from "next/font/google";
 import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
+import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ButtonClickTracker from "@/components/ButtonClickTracker";
@@ -26,19 +26,12 @@ const openSans = localFont({
   display: "swap",
 });
 
-// Chinese body/heading text (CJK glyphs aren't covered by Open Sans).
-// Weights loaded here must match every font-weight actually used on-screen —
-// site-wide text is capped at semibold(600), so heavier cuts aren't fetched.
-const notoSansSC = Noto_Sans_SC({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-noto-sans-sc",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: { default: "Winston's Adventure", template: "%s | Winston's Adventure" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: "Travel films and notes from the road.",
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_US", images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE] },
   // Renders: index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1
   robots: {
     index: true,
@@ -55,7 +48,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${openSans.variable} ${notoSansSC.variable}`}>
+    <html lang="en" className={openSans.variable}>
       <head />
       <body className="min-h-screen flex flex-col bg-[var(--background)]">
         <Script id="gtm-init" strategy="afterInteractive">

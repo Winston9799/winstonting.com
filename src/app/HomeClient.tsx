@@ -130,15 +130,15 @@ export default function HomeClient() {
                 trip: true,
               },
               {
-                title: "Next Destination",
-                desc: "Your next adventure goes here. Add a new page in nav.ts to catalog future journeys around the globe.",
-                href: "#",
-                cta: "Learn more",
+                title: "Travel Films",
+                desc: "Short films from France, Switzerland, Italy, Sweden and Istanbul. Pick a place on the globe and press play.",
+                href: "#globe-videos",
+                cta: "Watch now",
                 noMobileGold: true,
               },
               {
                 title: "Contact Me",
-                desc: "Questions, collaborations, or just a hello. Drop an inquiry or discuss bespoke travel itineraries.",
+                desc: "Questions about a place, travel tips, or just a hello. Say hi on Instagram.",
                 href: "/contact",
                 cta: "Reach out",
                 noMobileGold: true,
@@ -170,7 +170,7 @@ export default function HomeClient() {
       <section className="relative py-40 md:py-56 min-h-[560px] flex items-center justify-center overflow-hidden" id="hotel-showcase">
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <FallbackImg
-            src="/images/stay-showcase/1.png"
+            src="/images/stay-showcase/1.jpg"
             alt="Aerial view of a snow-covered coastal city at night"
             className="absolute inset-0 w-full h-full object-cover scale-105 filter blur-[2px] brightness-[0.55] contrast-[1.05]"
           />

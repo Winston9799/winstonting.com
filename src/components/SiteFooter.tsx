@@ -7,11 +7,7 @@ import { NAV } from "@/lib/nav";
 import { SOCIALS, Social } from "@/lib/socials";
 
 // ─── EDIT FOOTER INFO ────────────────────────────────────────────────────────
-const COPYRIGHT    = "Winston";
-const LEGAL_LINKS  = [
-  { label: "Privacy",  href: "#" },
-  { label: "Terms",    href: "#" },
-];
+const COPYRIGHT = "Winston Ting";
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Social SVG icons ──────────────────────────────────────────────────────────
@@ -111,7 +107,7 @@ export default function SiteFooter() {
       <div className="max-w-7xl mx-auto px-6 md:px-10">
 
         {/* ── Social row ── */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-10 border-b border-white/[0.08] gap-6">
+        <div className="flex items-center gap-5 pb-10 border-b border-white/[0.08]">
           <p className="text-xs font-semibold tracking-[0.25em] text-neutral-400 uppercase shrink-0">
             Follow Me
           </p>
@@ -136,19 +132,49 @@ export default function SiteFooter() {
           <Sitemap />
         </div>
 
-        {/* ── Bottom bar ── */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-400 gap-4">
-          <p className="">
-            &copy; {year} {COPYRIGHT} · Private travel reference
+        {/* ── Disclaimer ── */}
+        <div className="pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-500 space-y-3">
+          <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400">Disclaimer</p>
+          <p>
+            This is a personal, non-commercial website. All videos, photographs and writing reflect my own
+            travels and views and are shared for personal purposes only. I have no partnerships, sponsorships,
+            affiliate arrangements or other business relationships with any destination, brand or service
+            that appears on this site, and nothing here is paid or promotional content.
           </p>
-          <div className="flex items-center space-x-6">
-            {LEGAL_LINKS.map((l) => (
-              <a key={l.href} href={l.href}
-                className="hover:text-neutral-200 transition-colors">
-                {l.label}
-              </a>
-            ))}
-          </div>
+          <p>
+            To understand how the site is used and how it performs in search, it uses Google Analytics 4
+            (through Google Tag Manager) and Google Search Console. Google Analytics sets cookies and collects
+            usage information such as the pages you visit, your device and browser, and your approximate
+            location. This information is used only in aggregate to improve the site; it is not sold or used
+            for advertising. You can block or delete cookies in your browser settings, or opt out with the{" "}
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
+            >
+              Google Analytics opt-out add-on
+            </a>
+            . Learn more about{" "}
+            <a
+              href="https://policies.google.com/technologies/partner-sites"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
+            >
+              how Google uses information from sites that use its services
+            </a>
+            .
+          </p>
+          <p>
+            Travel details may change and are provided for general interest only. All original content is
+            the property of {COPYRIGHT} and may not be reproduced without permission.
+          </p>
+        </div>
+
+        {/* ── Bottom bar ── */}
+        <div className="pt-8 text-xs text-neutral-400">
+          <p>&copy; {year} {COPYRIGHT}. All rights reserved.</p>
         </div>
       </div>
     </footer>
