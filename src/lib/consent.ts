@@ -1,7 +1,6 @@
 // ─── COOKIE CONSENT ───────────────────────────────────────────────────────────
 // Google Consent Mode v2. Until a visitor chooses, analytics storage is
-// "denied": Google Analytics sends cookieless pings only and Microsoft Clarity
-// runs without cookies. The choice is kept in localStorage and applied before
+// "denied": Google Analytics sends cookieless pings only. The choice is kept in localStorage and applied before
 // Google Tag Manager loads (see CONSENT_BOOTSTRAP in layout.tsx), so a returning
 // visitor's choice holds from the first hit. Ad storage is always denied:
 // the site shows no ads.
@@ -17,7 +16,6 @@ export const CONSENT_BOOTSTRAP = `
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
-window.clarity = window.clarity || function(){(window.clarity.q = window.clarity.q || []).push(arguments);};
 var c = null;
 try { c = localStorage.getItem('${CONSENT_KEY}'); } catch (e) {}
 var a = c === 'granted' ? 'granted' : 'denied';
@@ -28,7 +26,6 @@ gtag('consent', 'default', {
   analytics_storage: a,
   wait_for_update: 500
 });
-window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: a });
 `;
 
 type Gtag = (...args: unknown[]) => void;
@@ -46,9 +43,8 @@ export function saveConsent(choice: ConsentChoice) {
   try {
     localStorage.setItem(CONSENT_KEY, choice);
   } catch {}
-  const w = window as unknown as { gtag?: Gtag; clarity?: Gtag; dataLayer?: unknown[] };
+  const w = window as unknown as { gtag?: Gtag; dataLayer?: unknown[] };
   w.gtag?.("consent", "update", { analytics_storage: choice });
-  w.clarity?.("consentv2", { ad_Storage: "denied", analytics_Storage: choice });
   w.dataLayer?.push({ event: "consent_update", analytics_storage: choice });
 }
 

@@ -1,5 +1,5 @@
 // ─── HOMEPAGE CONTENT ─────────────────────────────────────────────────────────
-// Dark/gold rebrand — Hero → Globe videos → Explore cards → Hotel showcase.
+// Dark/gold rebrand — Hero → Globe videos → About → Explore cards → Hotel showcase.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
@@ -7,42 +7,6 @@ import { useState, useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import GlobeVideos from "@/components/GlobeVideos";
 import { SHOW_TRIP_PAGES } from "@/lib/features";
-
-const EXTS = ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG"];
-function nextSrc(src: string): string | null {
-  const d = src.lastIndexOf(".");
-  const base = src.slice(0, d);
-  const ext = src.slice(d + 1);
-  const i = EXTS.indexOf(ext);
-  return i < EXTS.length - 1 ? `${base}.${EXTS[i + 1]}` : null;
-}
-
-function FallbackImg({ src, className, alt }: { src: string; className?: string; alt?: string }) {
-  // Only assign the guessed src after mount — otherwise the browser can start
-  // fetching it straight from the server-rendered HTML before React finishes
-  // attaching onError, and a failed guess never gets retried.
-  const [imgSrc, setImgSrc] = useState<string | null>(null);
-  const [hidden, setHidden] = useState(false);
-
-  useEffect(() => {
-    setImgSrc(src);
-  }, [src]);
-
-  if (hidden || !imgSrc) return null;
-  return (
-    <img
-      key={imgSrc}
-      src={imgSrc}
-      alt={alt ?? ""}
-      loading="lazy"
-      className={className}
-      onError={() => {
-        const n = nextSrc(imgSrc);
-        n ? setImgSrc(n) : setHidden(true);
-      }}
-    />
-  );
-}
 
 // Hero background: the still frame shows straight away (it's the page's
 // largest element, so it decides how fast the page looks loaded); the video
@@ -82,7 +46,7 @@ function HeroBackground() {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={HERO_POSTER} alt="" fetchPriority="high" className={look} />
+      <img src={HERO_POSTER} alt="Northern lights over snow-capped mountains by the sea" fetchPriority="high" className={look} />
       <video
         ref={ref}
         muted
@@ -150,6 +114,38 @@ export default function HomeClient() {
       {/* ── GLOBE VIDEOS (places live in src/lib/destinations.ts) ─────────── */}
       <GlobeVideos />
 
+      {/* ── ABOUT ─────────────────────────────────────────────────────────── */}
+      <section className="relative z-10 py-20 bg-midnight" id="about">
+        <div className="max-w-3xl mx-auto px-6 md:px-10">
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
+            About Winston&rsquo;s Adventure
+          </h2>
+          <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
+            <p>
+              Winston&rsquo;s Adventure is a personal collection of short travel films recorded on journeys through
+              Europe and beyond. Each film captures a single, unhurried moment from a place: the tide around
+              Mont-Saint-Michel, the Eiffel Tower by day and after dark, the lakeside pier at Iseltwald on Lake
+              Brienz, the Matterhorn above Zermatt, the canals of Venice, the street cats of Istanbul and the
+              northern lights over Sweden.
+            </p>
+            <p>
+              The films are arranged on an interactive globe rather than in a list. Turning the globe and choosing
+              a place brings up the films recorded there, so the collection can be explored the way a trip is
+              planned: by place first. Some places hold more than one film, and new destinations are added as new
+              journeys are made. Films play with sound and can be opened full screen; on a phone, landscape films
+              look best with the phone turned sideways. On a computer, every place can also be found through the
+              search at the top of the page, by country, city or landmark.
+            </p>
+            <p>
+              Every clip is original footage, kept short and lightly edited so that the place itself stays in
+              focus. The site is non-commercial, with no sponsors, partnerships or affiliate links, so nothing
+              here is promotional: each place appears simply because it was worth filming. Questions about any of
+              the places featured are welcome on Instagram.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* ── EXPLORE ───────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-24 bg-midnight overflow-hidden" id="explore-section">
         <div className="absolute top-12 left-1/3 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
@@ -211,9 +207,12 @@ export default function HomeClient() {
       {/* ── STAY SHOWCASE ─────────────────────────────────────────────────── */}
       <section className="relative py-40 md:py-56 min-h-[560px] flex items-center justify-center overflow-hidden" id="hotel-showcase">
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <FallbackImg
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/images/stay-showcase/1.jpg"
             alt="Aerial view of a snow-covered coastal city at night"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover scale-105 filter blur-[2px] brightness-[0.55] contrast-[1.05]"
           />
           <div className="absolute inset-0 bg-midnight/35" />

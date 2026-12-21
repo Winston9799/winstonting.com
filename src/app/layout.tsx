@@ -14,7 +14,7 @@ import CookieBanner from "@/components/CookieBanner";
 import { CONSENT_BOOTSTRAP } from "@/lib/consent";
 
 // ─── EDIT ANALYTICS ID ────────────────────────────────────────────────────────
-// Everything (GA4 G-ZJ0TTRNBV4, its events, Microsoft Clarity) is configured
+// Everything (GA4 G-ZJ0TTRNBV4, its events) is configured
 // inside this Google Tag Manager container — don't add gtag.js here as well,
 // or GA4 counts every page view twice.
 const GTM_ID = "GTM-W8Z7X4HG";
