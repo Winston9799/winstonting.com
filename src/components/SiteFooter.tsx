@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import { NAV } from "@/lib/nav";
 import { SOCIALS, Social } from "@/lib/socials";
+import CookieSettingsButton from "./CookieSettingsButton";
 
 // ─── EDIT FOOTER INFO ────────────────────────────────────────────────────────
 const COPYRIGHT = "Winston Ting";
@@ -133,7 +134,7 @@ export default function SiteFooter() {
         </div>
 
         {/* ── Disclaimer ── */}
-        <div className="pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-500 space-y-3">
+        <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-500 space-y-3">
           <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400">Disclaimer</p>
           <p>
             This is a personal, non-commercial website. All videos, photographs and writing reflect my own
@@ -142,11 +143,14 @@ export default function SiteFooter() {
             that appears on this site, and nothing here is paid or promotional content.
           </p>
           <p>
-            To understand how the site is used and how it performs in search, it uses Google Analytics 4
-            (through Google Tag Manager) and Google Search Console. Google Analytics sets cookies and collects
-            usage information such as the pages you visit, your device and browser, and your approximate
-            location. This information is used only in aggregate to improve the site; it is not sold or used
-            for advertising. You can block or delete cookies in your browser settings, or opt out with the{" "}
+            To understand how the site is used and how it performs in search, it uses Google Analytics 4 and
+            Microsoft Clarity (both through Google Tag Manager) and Google Search Console. These services collect
+            usage information such as the pages you visit, clicks and scrolling, your device and browser, and
+            your approximate location; Clarity may also record anonymised replays of how pages are used. Cookies
+            are set only if you accept them in the cookie banner, and you can change your choice at any time
+            under &ldquo;Cookie settings&rdquo; below. This information is used only in aggregate to improve the
+            site; it is not sold or used for advertising. You can also block or delete cookies in your browser
+            settings, or opt out with the{" "}
             <a
               href="https://tools.google.com/dlpage/gaoptout"
               target="_blank"
@@ -163,6 +167,15 @@ export default function SiteFooter() {
               className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
             >
               how Google uses information from sites that use its services
+            </a>{" "}
+            and the{" "}
+            <a
+              href="https://privacy.microsoft.com/privacystatement"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-neutral-300 transition-colors"
+            >
+              Microsoft Privacy Statement
             </a>
             .
           </p>
@@ -173,8 +186,9 @@ export default function SiteFooter() {
         </div>
 
         {/* ── Bottom bar ── */}
-        <div className="pt-8 text-xs text-neutral-400">
+        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-neutral-400">
           <p>&copy; {year} {COPYRIGHT}. All rights reserved.</p>
+          <CookieSettingsButton className="underline underline-offset-2 hover:text-neutral-200 transition-colors" />
         </div>
       </div>
     </footer>

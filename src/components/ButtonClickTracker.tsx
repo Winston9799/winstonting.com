@@ -5,13 +5,11 @@
 // is derived from that button's own text (e.g. "View Itinerary" ->
 // "button_view_itinerary"), not a single generic event name — so GTM can
 // trigger on a pattern like "button_.*" and GA4 reports show one event per
-// button. Chinese labels go through pinyin first (GA4 event names must be
-// ASCII letters/numbers/underscores — a raw Chinese name would silently be
-// dropped or mangled), e.g. "现在兑换" -> "button_xian_zai_dui_huan".
+// button. GA4 event names must be ASCII letters/numbers/underscores, so
+// anything else in a label is dropped.
 "use client";
 
 import { useEffect } from "react";
-import { pinyin } from "pinyin-pro";
 
 const TRACKED_SELECTOR = ".a-cta, .btn-luxury-cta";
 // GA4's own event-name length cap.
@@ -24,9 +22,7 @@ declare global {
 }
 
 function slugify(text: string): string {
-  const words = pinyin(text, { toneType: "none", type: "array", nonZh: "consecutive" });
-  const slug = words
-    .join("_")
+  const slug = text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");

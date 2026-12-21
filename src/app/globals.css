@@ -213,10 +213,11 @@ body {
   background: rgba(10, 11, 14, 0.8);
   border: 1px solid rgba(246, 190, 57, 0.4);
   transition: opacity 0.2s, background 0.2s, color 0.2s;
-  pointer-events: none;
+  cursor: pointer;
 }
 .globe-hot-label[data-side="left"] { left: auto; right: 36px; }
-.globe-hot-label[data-side="none"] { opacity: 0; }
+/* A hidden label (it would overlap another) can't be clicked either. */
+.globe-hot-label[data-side="none"] { opacity: 0; pointer-events: none; }
 .globe-hot:hover .globe-hot-label,
 .globe-hot.is-active .globe-hot-label {
   background: #f6be39;
@@ -324,3 +325,63 @@ body {
 
 /* Search box: hide the browser's own clear button (the modal has a close button). */
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* Full-screen video: the card fills the screen; a bar on top has Back (to the
+   globe), sound and Exit full screen. */
+.globe-card.is-open.is-full {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  transform: none;
+  transition: none;
+  z-index: 100;
+  box-shadow: none;
+  background: #000;
+}
+.globe-full-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
+}
+.globe-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+}
+.globe-back-btn:hover { border-color: #f6be39; color: #f6be39; }
+
+/* Place tags above the globe: one row, scrolls sideways on narrow screens
+   with the edges fading out, and no scrollbar. */
+.globe-chips {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.globe-chips::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) {
+  .globe-chips { -webkit-mask-image: none; mask-image: none; }
+}
