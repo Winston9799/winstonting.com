@@ -2,7 +2,7 @@
 // Everything the homepage globe shows comes from this list: every entry becomes
 // a hotspot on the globe and a button under it, in this order.
 //
-// To add a place (a country such as Japan, or a city such as Paris):
+// To add a place (a country such as Japan, or a city such as Istanbul):
 //   1. Put its videos in /public/videos/<id>/ (1.mp4, 2.mp4, …). Short muted
 //      loops work best: 720p, 10–20 s, H.264 MP4, ideally under 10 MB each.
 //      A poster (/public/videos/<id>/1.jpg) shows while a video loads.
@@ -64,14 +64,13 @@ export const DESTINATIONS: Destination[] = [
     videos: [{ src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg" }],
   },
   {
-    id: "paris",
-    name: "巴黎",
-    nameEn: "Paris",
-    subtitle: "France · 法国",
-    lat: 48.86,
-    lng: 2.35,
+    id: "france",
+    name: "法国",
+    nameEn: "France",
+    lat: 46.6,
+    lng: 2.4,
     videos: [
-      { src: "/videos/paris/1.mp4", poster: "/videos/paris/1.jpg", caption: "Mont-Saint-Michel · 圣米歇尔山" },
+      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel · 圣米歇尔山" },
     ],
   },
   {

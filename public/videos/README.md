@@ -7,7 +7,7 @@ public/videos/
   sweden/      1.mp4  2.mp4 …   (可选封面：1.jpg  2.jpg …)
   italy/
   switzerland/
-  paris/
+  france/
   istanbul/
 ```
 
