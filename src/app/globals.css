@@ -234,7 +234,6 @@ body {
   border-radius: 18px;
   background: #0a0b0e;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(246, 190, 57, 0.3);
-  aspect-ratio: 16 / 10;
   left: 12px;
   right: 12px;
   bottom: 12px;
@@ -260,13 +259,15 @@ body {
   }
   .globe-card.is-open { transform: translate(0, -50%); }
 }
-/* Vertical videos: a square card on phones, a tall 9:16 card on desktop. */
-.globe-card.is-portrait { aspect-ratio: 1 / 1; }
+/* The card follows the video's own shape (--r = width ÷ height, set by
+   GlobeVideos.tsx). Phones cap tall videos at 4:5 (--rm) so the globe stays
+   visible; desktop shows vertical videos as a tall card at their full shape. */
+.globe-card { aspect-ratio: var(--rm, 1.6); }
 @media (min-width: 768px) {
+  .globe-card { aspect-ratio: var(--r, 1.6); max-height: 88%; }
   .globe-card.is-portrait {
     width: auto;
     height: 88%;
-    aspect-ratio: 9 / 16;
     right: 10%;
   }
 }

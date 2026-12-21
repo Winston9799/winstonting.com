@@ -76,8 +76,10 @@ export default function GlobeVideos() {
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
   const [muted, setMuted] = useState(true);
-  // Vertical (phone) videos get a tall card; set from the video itself.
-  const [portrait, setPortrait] = useState(false);
+  // The card takes each video's own shape (width ÷ height), read from the
+  // video file itself, so nothing is cropped: wide for landscape, tall for
+  // vertical phone videos.
+  const [ratio, setRatio] = useState(16 / 10);
 
   // Animation state lives in refs so the frame loop never re-renders React.
   const view = useRef<View>({ ...HOME });
@@ -88,11 +90,11 @@ export default function GlobeVideos() {
   const base = useRef(HOME.phi);
   const drag = useRef<{ x: number; y: number; phi: number; theta: number; moved: boolean } | null>(null);
 
-  const select = useCallback((i: number) => {
-    if (activeRef.current === i) return;
-    activeRef.current = i;
-    setActive(i);
-    setClip(0);
+  // Latest card shape, for aim() (which runs outside React renders).
+  const ratioRef = useRef(ratio);
+
+  // Turn and zoom the globe so place i sits clear of the video card.
+  const aim = useCallback((i: number) => {
     const d = DESTINATIONS[i];
     const stage = stageRef.current;
     const w = stage?.clientWidth ?? 1000;
@@ -100,10 +102,13 @@ export default function GlobeVideos() {
     const wide = w >= 768;
     const [phi, theta] = anglesFor(d.lat, d.lng);
     const scale = wide ? 2.1 : 1.9;
-    // Phone: tilt the globe so the place sits near the top, above the card.
-    // (Shifting a tall canvas up with cobe's offset leaves a black box.)
+    // Phone: the card sits along the bottom, so tilt the globe until the place
+    // is in the middle of the space above it. (Shifting a tall canvas up with
+    // cobe's offset leaves a black box, so tilt instead.)
     const R = 0.8 * (Math.min(w, h) / 2) * scale;
-    const lift = wide ? 0 : Math.asin(Math.min(0.9, (h * 0.24) / R));
+    const cardH = (w - 24) / Math.max(ratioRef.current, 0.8) + 12;
+    const above = (h - cardH) / 2; // where the place should land, from the top
+    const lift = wide ? 0 : Math.asin(Math.max(0, Math.min(0.9, (h / 2 - above) / R)));
     target.current = {
       phi: nearestAngle(view.current.phi, phi),
       theta: theta - lift,
@@ -113,6 +118,20 @@ export default function GlobeVideos() {
       sy: 0,
     };
   }, []);
+
+  const select = useCallback((i: number) => {
+    if (activeRef.current === i) return;
+    activeRef.current = i;
+    setActive(i);
+    setClip(0);
+    aim(i);
+  }, [aim]);
+
+  // A video of a different shape changes the card's height: re-aim.
+  useEffect(() => {
+    ratioRef.current = ratio;
+    if (activeRef.current !== null) aim(activeRef.current);
+  }, [ratio, aim]);
 
   const close = useCallback(() => {
     activeRef.current = null;
@@ -305,7 +324,12 @@ export default function GlobeVideos() {
           ))}
 
           <div
-            className={`globe-card${dest ? " is-open" : ""}${portrait ? " is-portrait" : ""}`}
+            className={`globe-card${dest ? " is-open" : ""}${ratio < 1 ? " is-portrait" : ""}`}
+            style={{
+              "--r": ratio,
+              // On phones a tall video would hide the globe: show at most 4:5.
+              "--rm": Math.max(ratio, 0.8),
+            } as React.CSSProperties}
             aria-hidden={!dest}
           >
             {dest && (
@@ -317,7 +341,7 @@ export default function GlobeVideos() {
                   loop={dest.videos.length === 1}
                   muted={muted}
                   onEnded={() => setClip((c) => (c + 1) % dest.videos.length)}
-                  onShape={setPortrait}
+                  onShape={setRatio}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 <div className="absolute left-5 right-5 bottom-4 flex items-end justify-between gap-4">
@@ -384,7 +408,7 @@ export default function GlobeVideos() {
 
 function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
   src?: string; poster?: string; loop: boolean; muted: boolean; onEnded: () => void;
-  onShape: (portrait: boolean) => void;
+  onShape: (ratio: number) => void;
 }) {
   const [failed, setFailed] = useState(!src);
   const ref = useRef<HTMLVideoElement>(null);
@@ -412,8 +436,11 @@ function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
       playsInline
       preload="auto"
       onEnded={onEnded}
-      onLoadedMetadata={(e) => onShape(e.currentTarget.videoHeight > e.currentTarget.videoWidth)}
-      onError={() => { setFailed(true); onShape(false); }}
+      onLoadedMetadata={(e) => {
+        const { videoWidth: w, videoHeight: h } = e.currentTarget;
+        if (w && h) onShape(w / h);
+      }}
+      onError={() => { setFailed(true); onShape(16 / 10); }}
     />
   );
 }
