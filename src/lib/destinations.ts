@@ -76,6 +76,8 @@ export const DESTINATIONS: Destination[] = [
     subtitle: "Türkiye",
     lat: 41.01,
     lng: 28.98,
-    videos: [{ src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg" }],
+    videos: [
+      { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", caption: "The cats of Istanbul" },
+    ],
   },
 ];
