@@ -5,7 +5,8 @@ import { SEO, toMetadata } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import HomeClient from "./HomeClient";
 
-export const metadata = toMetadata(SEO.home);
+// The homepage title stands alone, without the site-wide " · Winston Travels" suffix.
+export const metadata = { ...toMetadata(SEO.home), title: { absolute: SEO.home.title } };
 
 export default function HomePage() {
   return (

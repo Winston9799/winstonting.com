@@ -27,7 +27,8 @@ export interface PageSeo {
 
 export const SEO = {
   home: {
-    title: "Winston Travels",
+    // Shown as-is (page.tsx skips the "%s · Winston Travels" template)
+    title: "Winston's Adventure | Personal Site",
     description:
       "Winston's travel films from the road — point to a place on an interactive globe and watch short videos from France, Italy, Switzerland, Sweden and Istanbul.",
     keywords: ["Winston travels", "travel videos", "travel films", "travel blog", "Europe travel", "Mont-Saint-Michel"],
