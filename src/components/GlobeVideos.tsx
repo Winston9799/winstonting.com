@@ -1,6 +1,6 @@
 // ─── GLOBE VIDEOS (homepage, 2nd section) ────────────────────────────────────
-// A gold dot-matrix globe (cobe). Pointing at a hotspot — or tapping it, or one
-// of the buttons below — turns the globe to that place, zooms in, and opens a
+// The Earth at night (src/lib/nightGlobe.ts). Pointing at a hotspot — or tapping it, or one
+// of the buttons above — turns the globe to that place, zooms in, and opens a
 // card that plays its videos. The places come from src/lib/destinations.ts.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
@@ -15,6 +15,13 @@ import {
 } from "@/lib/destinations";
 
 const PI = Math.PI;
+
+// How far the + / − buttons (and pinching) can zoom: never so small the
+// globe is lost in the frame, never so close the map turns blurry.
+const ZOOM_MIN = 0.9;
+const ZOOM_MAX = 3;
+const ZOOM_STEP = 1.3;
+const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
 
 // The globe's rotation that puts (lat, lng) at its centre, facing the viewer.
 function anglesFor(lat: number, lng: number): [number, number] {
@@ -258,6 +265,10 @@ export default function GlobeVideos() {
     };
   }, [full]);
 
+  const zoomBy = (f: number) => {
+    target.current.scale = clampZoom(target.current.scale * f);
+  };
+
   const close = useCallback(() => {
     setFull(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -288,11 +299,11 @@ export default function GlobeVideos() {
     const stage = stageRef.current;
     if (!canvas || !stage || !near) return;
 
-    // cobe is loaded only now, when the globe comes into view, so its code
-    // is not downloaded or parsed while the page first loads.
+    // The renderer and its map load only now, when the globe comes into
+    // view, so nothing of it is downloaded while the page first loads.
     let cancelled = false;
     let teardown = () => {};
-    import("cobe").then(({ default: createGlobe }) => {
+    import("@/lib/nightGlobe").then(({ createNightGlobe }) => {
       if (cancelled) return;
 
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -300,26 +311,15 @@ export default function GlobeVideos() {
       let w = stage.clientWidth;
       let h = stage.clientHeight;
 
-      const globe = createGlobe(canvas, {
-        devicePixelRatio: dpr,
-        width: w,
-        height: h,
-        phi: view.current.phi,
-        theta: view.current.theta,
-        dark: 1,
-        diffuse: 1.25,
-        mapSamples: 16000,
-        mapBrightness: 6.5,
-        baseColor: [0.24, 0.21, 0.16],
-        markerColor: [0.96, 0.75, 0.22],
-        glowColor: [0.55, 0.42, 0.14],
-        markers: [],
-      });
+      // Phones get the 2K map (52 KB), larger screens the 4K one (168 KB).
+      const map = Math.max(w, h) < 900 ? "/earth-night-2k.webp" : "/earth-night-4k.webp";
+      // Without WebGL2 the places still work, just over a plain background.
+      const globe = createNightGlobe(canvas, map, dpr);
+      const draw = () => globe?.render({ width: w, height: h, ...view.current });
 
       const resize = new ResizeObserver(() => {
         w = stage.clientWidth;
         h = stage.clientHeight;
-        globe.update({ width: w, height: h });
         // Re-aim only: keep the clip and whether it's playing (phones resize
         // the page as the address bar hides).
         if (activeRef.current !== null) aim(activeRef.current);
@@ -330,12 +330,29 @@ export default function GlobeVideos() {
       const seen = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
       seen.observe(stage);
 
-      // Drag to turn the globe (mouse or finger).
+      // Drag to turn the globe (mouse or finger); two fingers pinch to zoom.
+      const touches = new Map<number, { x: number; y: number }>();
+      let pinch: { dist: number; scale: number } | null = null;
+      const spread = () => {
+        const [a, b] = [...touches.values()];
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      };
       const down = (e: PointerEvent) => {
-        if ((e.target as HTMLElement).closest(".globe-hot, .globe-card")) return;
+        if ((e.target as HTMLElement).closest(".globe-hot, .globe-card, .globe-zoom")) return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (touches.size === 2) {
+          drag.current = null;
+          pinch = { dist: spread(), scale: target.current.scale };
+          return;
+        }
         drag.current = { x: e.clientX, y: e.clientY, phi: target.current.phi, theta: target.current.theta, moved: false };
       };
       const move = (e: PointerEvent) => {
+        if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch && touches.size === 2) {
+          target.current.scale = clampZoom(pinch.scale * (spread() / Math.max(pinch.dist, 1)));
+          return;
+        }
         const d = drag.current;
         if (!d) return;
         const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -346,7 +363,9 @@ export default function GlobeVideos() {
         target.current.theta = Math.max(-1.2, Math.min(1.2, d.theta + dy * per));
         base.current = target.current.phi;
       };
-      const up = () => {
+      const up = (e: PointerEvent) => {
+        touches.delete(e.pointerId);
+        if (touches.size < 2) pinch = null;
         // Sway resumes from where the visitor left the globe.
         if (drag.current?.moved) base.current = target.current.phi - Math.sin(performance.now() / 6000) * 0.35;
         drag.current = null;
@@ -375,13 +394,7 @@ export default function GlobeVideos() {
         v.sx += (t.sx - v.sx) * k;
         v.sy += (t.sy - v.sy) * k;
 
-        globe.update({
-          phi: v.phi,
-          theta: v.theta,
-          scale: v.scale,
-          // cobe moves the globe by offset × scale / 2 (CSS px).
-          offset: [(2 * v.sx) / v.scale, (2 * v.sy) / v.scale],
-        });
+        draw();
 
         // Pin each hotspot to its spot on the globe; hide labels that would
         // overlap one already placed (the active one is placed first).
@@ -427,7 +440,7 @@ export default function GlobeVideos() {
         window.removeEventListener("pointerup", up);
         window.removeEventListener("pointercancel", up);
         seen.disconnect();
-        globe.destroy();
+        globe?.destroy();
       };
     });
 
@@ -536,6 +549,15 @@ export default function GlobeVideos() {
           onPointerLeave={() => (pointerInside.current = false)}
         >
           <canvas ref={canvasRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none" aria-hidden="true" />
+
+          <div className="globe-zoom" role="group" aria-label="Zoom">
+            <button type="button" aria-label="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
+            </button>
+          </div>
 
           {DESTINATIONS.map((d, i) => (
             <button
