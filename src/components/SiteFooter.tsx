@@ -134,7 +134,7 @@ export default function SiteFooter() {
         </div>
 
         {/* ── Disclaimer ── */}
-        <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-500 space-y-3">
+        <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-400 space-y-3">
           <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400">Disclaimer</p>
           <p>
             This is a personal, non-commercial website. All videos, photographs and writing reflect the

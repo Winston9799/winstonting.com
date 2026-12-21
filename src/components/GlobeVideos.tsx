@@ -268,10 +268,26 @@ export default function GlobeVideos() {
     target.current = { ...HOME, phi: nearestAngle(view.current.phi, base.current) };
   }, []);
 
+  // Build the globe only when its section is about to scroll into view: the
+  // WebGL set-up is the heaviest work on the page, and most visitors land on
+  // the hero first.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setNear(true);
+      io.disconnect();
+    }, { rootMargin: "0px" });
+    io.observe(stage);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
-    if (!canvas || !stage) return;
+    if (!canvas || !stage || !near) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -406,7 +422,7 @@ export default function GlobeVideos() {
       seen.disconnect();
       globe.destroy();
     };
-  }, [aim]);
+  }, [aim, near]);
 
   // Opened from the site search: turn to the place, pick the clip, and play
   // it. Linked from another page (/#watch=france-2): same, but wait for the

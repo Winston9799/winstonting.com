@@ -3,7 +3,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import GlobeVideos from "@/components/GlobeVideos";
 import { SHOW_TRIP_PAGES } from "@/lib/features";
 
@@ -43,6 +44,59 @@ function FallbackImg({ src, className, alt }: { src: string; className?: string;
   );
 }
 
+// Hero background: the still frame shows straight away (it's the page's
+// largest element, so it decides how fast the page looks loaded); the video
+// is fetched only once the page has finished loading, then fades in over it.
+// Phones get a 720p cut (0.5 MB) instead of 1080p (2.2 MB); visitors with
+// Data Saver or reduced motion keep the still frame.
+const HERO_POSTER = "/hero-video-poster.webp";
+function HeroBackground() {
+  preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let cancelled = false;
+    const start = () => {
+      if (cancelled) return;
+      v.src = window.innerWidth < 768 ? "/hero-video-720.mp4" : "/hero-video.mp4";
+      v.play().catch(() => {});
+    };
+    const later = () => {
+      if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 1200);
+    };
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", later);
+    };
+  }, []);
+
+  const look = "absolute inset-0 w-full h-full object-cover filter brightness-[0.92] contrast-[1.05]";
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={HERO_POSTER} alt="" fetchPriority="high" className={look} />
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        preload="none"
+        aria-hidden="true"
+        onPlaying={() => setPlaying(true)}
+        className={`${look} transition-opacity duration-1000 ${playing ? "opacity-100" : "opacity-0"}`}
+      />
+    </>
+  );
+}
+
 function ArrowIcon() {
   return (
     <svg className="btn-icon w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,20 +112,8 @@ export default function HomeClient() {
       <section className="relative -mt-16 min-h-[92vh] flex items-center justify-center overflow-hidden" id="hero-trip">
         {/* Cinematic background layer */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="w-full h-full animate-hero-bg origin-center transform-gpu">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster="/hero-video-poster.jpg"
-              // @ts-expect-error -- fetchPriority isn't in this React version's VideoHTMLAttributes typings yet, but the browser attribute is real and valid
-              fetchPriority="high"
-              className="w-full h-full object-cover filter brightness-[0.92] contrast-[1.05]"
-            >
-              <source src="/hero-video.mp4" type="video/mp4" />
-            </video>
+          <div className="relative w-full h-full animate-hero-bg origin-center transform-gpu">
+            <HeroBackground />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/15 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-b from-midnight/40 via-transparent to-midnight/85" />
