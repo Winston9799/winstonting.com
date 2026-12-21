@@ -29,7 +29,7 @@ export default function CookieBanner() {
       role="dialog"
       aria-live="polite"
       aria-label="Cookie preferences"
-      className="fixed z-[70] bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md rounded-2xl border border-white/10 bg-[#121318]/95 backdrop-blur-md shadow-2xl shadow-black/70 p-5"
+      className="fixed z-[70] bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md rounded-2xl border border-white/10 bg-[#121318] shadow-2xl shadow-black/70 p-5"
     >
       <p className="text-sm font-semibold text-white">Cookies on this site</p>
       <p className="mt-2 text-xs leading-relaxed text-neutral-400">

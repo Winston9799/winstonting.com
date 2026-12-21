@@ -45,14 +45,21 @@ body {
   100% { left: 200%; }
 }
 
-.animate-hero-bg { animation: heroFloat 24s ease-in-out infinite; }
-.animate-water-glow { animation: waterShimmer 6s ease-in-out infinite; }
+/* Hero motion starts only once the page has loaded and gone idle
+   (HeroBackground adds .hero-fx to the hero section), so it never competes with
+   the first paint and hydration. */
+.hero-fx .animate-hero-bg { animation: heroFloat 24s ease-in-out infinite; }
+.hero-fx .animate-water-glow { animation: waterShimmer 6s ease-in-out infinite; }
 
 .dust-particle {
   position: absolute;
   border-radius: 9999px;
   pointer-events: none;
-  animation: dustFloat 7s ease-in-out infinite;
+  opacity: 0;
+}
+.hero-fx .dust-particle { animation: dustFloat 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-fx .animate-hero-bg, .hero-fx .animate-water-glow, .hero-fx .dust-particle { animation: none; }
 }
 
 .card-sweep:hover::after {
