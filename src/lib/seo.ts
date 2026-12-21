@@ -27,7 +27,7 @@ export interface PageSeo {
 
 export const SEO = {
   home: {
-    // Shown as-is (page.tsx skips the "%s · Winston Travels" template)
+    // Shown as-is (page.tsx skips the "%s | Winston's Adventure" template)
     title: "Winston's Adventure | Personal Site",
     description:
       "Winston's travel films from the road — point to a place on an interactive globe and watch short videos from France, Italy, Switzerland, Sweden and Istanbul.",
@@ -36,7 +36,7 @@ export const SEO = {
     jsonLd: {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "Winston Travels",
+      name: "Winston's Adventure",
       url: SITE_URL,
       description: "Travel films and notes from the road.",
     },

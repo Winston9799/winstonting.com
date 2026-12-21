@@ -37,7 +37,7 @@ const notoSansSC = Noto_Sans_SC({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Winston Travels", template: "%s · Winston Travels" },
+  title: { default: "Winston's Adventure", template: "%s | Winston's Adventure" },
   description: "Travel films and notes from the road.",
   // Renders: index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1
   robots: {
