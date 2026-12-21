@@ -7,7 +7,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import createGlobe from "cobe";
-import { DESTINATIONS, type Destination } from "@/lib/destinations";
+import {
+  DESTINATIONS,
+  GLOBE_OPEN_EVENT,
+  parseGlobeHash,
+  type Destination,
+  type GlobeOpenDetail,
+} from "@/lib/destinations";
 
 const PI = Math.PI;
 
@@ -185,11 +191,9 @@ export default function GlobeVideos() {
       w = stage.clientWidth;
       h = stage.clientHeight;
       globe.update({ width: w, height: h });
-      if (activeRef.current !== null) {
-        const i = activeRef.current;
-        activeRef.current = null;
-        select(i);
-      }
+      // Re-aim only: keep the clip and whether it's playing (phones resize
+      // the page as the address bar hides).
+      if (activeRef.current !== null) aim(activeRef.current);
     });
     resize.observe(stage);
 
@@ -291,6 +295,35 @@ export default function GlobeVideos() {
       window.removeEventListener("pointercancel", up);
       seen.disconnect();
       globe.destroy();
+    };
+  }, [aim]);
+
+  // Opened from the site search: turn to the place, pick the clip, and play
+  // it. Linked from another page (/#watch=france-2): same, but wait for the
+  // visitor to press play, since browsers block sound without a tap.
+  useEffect(() => {
+    const open = ({ id, clip: n, play }: GlobeOpenDetail) => {
+      const i = DESTINATIONS.findIndex((d) => d.id === id);
+      if (i < 0) return;
+      stageRef.current?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      select(i);
+      setClip(Math.min(Math.max(n, 0), DESTINATIONS[i].videos.length - 1));
+      setPlaying(play);
+    };
+    const onOpen = (e: Event) => open((e as CustomEvent<GlobeOpenDetail>).detail);
+    window.addEventListener(GLOBE_OPEN_EVENT, onOpen);
+
+    const fromHash = () => {
+      const target = parseGlobeHash(window.location.hash);
+      if (!target) return;
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      open({ ...target, play: false });
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => {
+      window.removeEventListener(GLOBE_OPEN_EVENT, onOpen);
+      window.removeEventListener("hashchange", fromHash);
     };
   }, [select]);
 

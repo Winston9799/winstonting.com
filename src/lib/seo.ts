@@ -14,10 +14,22 @@
 // titles and descriptions are what shows up in search results.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { Metadata } from "next";
+
 export const SITE_URL = "https://www.winstonting.com";
+export const SITE_NAME = "Winston's Adventure";
+/** Link-preview card for every page (1200×630, in /public). */
+export const OG_IMAGE = {
+  url: "/og-image.jpg",
+  width: 1200,
+  height: 630,
+  alt: "Winston's Adventure — travel films from the road",
+};
 
 export interface PageSeo {
   title?: string;
+  /** Use the title exactly as written, without " | Winston's Adventure". */
+  absoluteTitle?: boolean;
   description?: string;
   keywords?: string[];
   /** Path only, e.g. "/" or "/contact" — SITE_URL is prepended for you. */
@@ -27,8 +39,8 @@ export interface PageSeo {
 
 export const SEO = {
   home: {
-    // Shown as-is (page.tsx skips the "%s | Winston's Adventure" template)
-    title: "Winston's Adventure | Personal Site",
+    title: "Winston's Adventure | Personal Website",
+    absoluteTitle: true,
     description:
       "Winston's travel films from the road — point to a place on an interactive globe and watch short videos from France, Italy, Switzerland, Sweden and Istanbul.",
     keywords: ["Winston travels", "travel videos", "travel films", "travel blog", "Europe travel", "Mont-Saint-Michel"],
@@ -44,8 +56,8 @@ export const SEO = {
 
   contact: {
     title: "Contact Me",
-    description: "Get in touch with Winston on Instagram — questions, collaborations, or just to say hi.",
-    keywords: ["contact Winston", "travel inquiries", "collaborate"],
+    description: "Get in touch with Winston on Instagram — questions about a place, travel tips, or just to say hi.",
+    keywords: ["contact Winston", "Winston Instagram", "travel tips"],
     path: "/contact",
     jsonLd: {
       "@context": "https://schema.org",
@@ -78,11 +90,33 @@ export const SEO = {
 // site-wide default from layout.tsx instead of rendering something blank;
 // leaving keywords/path empty just omits that tag rather than rendering an
 // empty or incorrect one.
-export function toMetadata(page: PageSeo) {
+//
+// Open Graph / Twitter: every page shares the same card image (OG_IMAGE); the
+// title, description and URL here make each page's link preview its own.
+export function toMetadata(page: PageSeo): Metadata {
+  const fullTitle = page.title
+    ? page.absoluteTitle ? page.title : `${page.title} | ${SITE_NAME}`
+    : SITE_NAME;
+  const url = page.path ? `${SITE_URL}${page.path}` : undefined;
   return {
-    title: page.title || undefined,
+    title: page.title ? (page.absoluteTitle ? { absolute: page.title } : page.title) : undefined,
     description: page.description || undefined,
     keywords: page.keywords?.length ? page.keywords : undefined,
-    alternates: page.path ? { canonical: `${SITE_URL}${page.path}` } : undefined,
+    alternates: url ? { canonical: url } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_US",
+      title: fullTitle,
+      description: page.description || undefined,
+      url,
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: page.description || undefined,
+      images: [OG_IMAGE],
+    },
   };
 }

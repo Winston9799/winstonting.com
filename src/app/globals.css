@@ -8,8 +8,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Noto Sans SC (Chinese glyphs) is loaded via next/font in src/app/layout.tsx */
-
 :root {
   /* Base page colors — read by body below and by the bg-[var(--background)] class in layout.tsx */
   --foreground: #1d1d1d;
@@ -23,7 +21,7 @@ html {
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-open-sans), var(--font-noto-sans-sc), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  font-family: var(--font-open-sans), -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -323,3 +321,6 @@ body {
   .globe-card, .globe-hot, .globe-hot-dot { transition: none; }
   .globe-hot.is-active .globe-hot-dot { animation: none; }
 }
+
+/* Search box: hide the browser's own clear button (the modal has a close button). */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
