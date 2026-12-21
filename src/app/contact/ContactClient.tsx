@@ -43,7 +43,7 @@ export default function ContactClient() {
             </svg>
           </span>
           <span>
-            <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">Instagram</span>
+            <span className="block text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Instagram</span>
             <span className="block text-lg font-medium text-white group-hover:text-[#d4a017] transition-colors">
               @{INSTAGRAM_HANDLE}
             </span>

@@ -20,12 +20,11 @@ import { CONSENT_BOOTSTRAP } from "@/lib/consent";
 const GTM_ID = "GTM-W8Z7X4HG";
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Self-hosted variable-width Open Sans (English body copy)
+// Self-hosted Open Sans: one variable WOFF2 (weights 300–700, normal width,
+// Latin characters only — 48 KB instead of two 500 KB TTFs). Italic is never
+// used on the site; the browser slants this face if it ever is.
 const openSans = localFont({
-  src: [
-    { path: "./fonts/OpenSans-Variable.ttf", style: "normal" },
-    { path: "./fonts/OpenSans-Italic-Variable.ttf", style: "italic" },
-  ],
+  src: [{ path: "./fonts/OpenSans-Variable-latin.woff2", style: "normal", weight: "300 700" }],
   variable: "--font-open-sans",
   display: "swap",
 });
@@ -55,8 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={openSans.variable}>
       <head />
       <body className="min-h-screen flex flex-col bg-[var(--background)]">
-        {/* Consent defaults first, then GTM — same script, so the order is guaranteed. */}
-        <Script id="gtm-init" strategy="afterInteractive">
+        {/* Consent defaults first, then GTM — same script, so the order is guaranteed.
+            Loaded once the page has finished loading, so analytics never slows it down. */}
+        <Script id="gtm-init" strategy="lazyOnload">
           {`${CONSENT_BOOTSTRAP}
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
