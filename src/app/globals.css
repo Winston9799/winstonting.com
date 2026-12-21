@@ -260,6 +260,16 @@ body {
   }
   .globe-card.is-open { transform: translate(0, -50%); }
 }
+/* Vertical videos: a square card on phones, a tall 9:16 card on desktop. */
+.globe-card.is-portrait { aspect-ratio: 1 / 1; }
+@media (min-width: 768px) {
+  .globe-card.is-portrait {
+    width: auto;
+    height: 88%;
+    aspect-ratio: 9 / 16;
+    right: 10%;
+  }
+}
 .globe-icon-btn {
   width: 40px;
   height: 40px;

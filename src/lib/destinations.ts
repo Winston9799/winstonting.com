@@ -70,7 +70,9 @@ export const DESTINATIONS: Destination[] = [
     subtitle: "France · 法国",
     lat: 48.86,
     lng: 2.35,
-    videos: [{ src: "/videos/paris/1.mp4", poster: "/videos/paris/1.jpg" }],
+    videos: [
+      { src: "/videos/paris/1.mp4", poster: "/videos/paris/1.jpg", caption: "Mont-Saint-Michel · 圣米歇尔山" },
+    ],
   },
   {
     id: "istanbul",

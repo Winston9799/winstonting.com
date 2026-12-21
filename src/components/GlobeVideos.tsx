@@ -76,6 +76,8 @@ export default function GlobeVideos() {
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
   const [muted, setMuted] = useState(true);
+  // Vertical (phone) videos get a tall card; set from the video itself.
+  const [portrait, setPortrait] = useState(false);
 
   // Animation state lives in refs so the frame loop never re-renders React.
   const view = useRef<View>({ ...HOME });
@@ -303,7 +305,7 @@ export default function GlobeVideos() {
           ))}
 
           <div
-            className={`globe-card${dest ? " is-open" : ""}`}
+            className={`globe-card${dest ? " is-open" : ""}${portrait ? " is-portrait" : ""}`}
             aria-hidden={!dest}
           >
             {dest && (
@@ -315,6 +317,7 @@ export default function GlobeVideos() {
                   loop={dest.videos.length === 1}
                   muted={muted}
                   onEnded={() => setClip((c) => (c + 1) % dest.videos.length)}
+                  onShape={setPortrait}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 <div className="absolute left-5 right-5 bottom-4 flex items-end justify-between gap-4">
@@ -379,8 +382,9 @@ export default function GlobeVideos() {
   );
 }
 
-function ClipPlayer({ src, poster, loop, muted, onEnded }: {
+function ClipPlayer({ src, poster, loop, muted, onEnded, onShape }: {
   src?: string; poster?: string; loop: boolean; muted: boolean; onEnded: () => void;
+  onShape: (portrait: boolean) => void;
 }) {
   const [failed, setFailed] = useState(!src);
   const ref = useRef<HTMLVideoElement>(null);
@@ -408,7 +412,8 @@ function ClipPlayer({ src, poster, loop, muted, onEnded }: {
       playsInline
       preload="auto"
       onEnded={onEnded}
-      onError={() => setFailed(true)}
+      onLoadedMetadata={(e) => onShape(e.currentTarget.videoHeight > e.currentTarget.videoWidth)}
+      onError={() => { setFailed(true); onShape(false); }}
     />
   );
 }
