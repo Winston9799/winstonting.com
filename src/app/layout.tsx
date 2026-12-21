@@ -10,9 +10,13 @@ import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/seo";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import ButtonClickTracker from "@/components/ButtonClickTracker";
+import CookieBanner from "@/components/CookieBanner";
+import { CONSENT_BOOTSTRAP } from "@/lib/consent";
 
 // ─── EDIT ANALYTICS ID ────────────────────────────────────────────────────────
-const GA_MEASUREMENT_ID = "G-ZJ0TTRNBV4";
+// Everything (GA4 G-ZJ0TTRNBV4, its events, Microsoft Clarity) is configured
+// inside this Google Tag Manager container — don't add gtag.js here as well,
+// or GA4 counts every page view twice.
 const GTM_ID = "GTM-W8Z7X4HG";
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -51,8 +55,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={openSans.variable}>
       <head />
       <body className="min-h-screen flex flex-col bg-[var(--background)]">
+        {/* Consent defaults first, then GTM — same script, so the order is guaranteed. */}
         <Script id="gtm-init" strategy="afterInteractive">
-          {`
+          {`${CONSENT_BOOTSTRAP}
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
             j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -68,19 +73,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             style={{ display: "none", visibility: "hidden" }}
           />
         </noscript>
-        <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} strategy="afterInteractive" />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${GA_MEASUREMENT_ID}');
-          `}
-        </Script>
         <ButtonClickTracker />
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
+        <CookieBanner />
       </body>
     </html>
   );

@@ -97,6 +97,12 @@ export default function GlobeVideos() {
   // video file itself, so nothing is cropped: wide for landscape, tall for
   // vertical phone videos.
   const [ratio, setRatio] = useState(16 / 10);
+  // Full screen: the card grows to fill the screen (the same <video>, so it
+  // keeps playing). Uses the browser's real full screen where it exists;
+  // on iPhone, which only allows that for bare videos, it fills the window.
+  const [full, setFull] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
 
   // Animation state lives in refs so the frame loop never re-renders React.
   const view = useRef<View>({ ...HOME });
@@ -148,13 +154,52 @@ export default function GlobeVideos() {
     aim(i);
   }, [aim]);
 
+  // Keep the chosen place's tag in view in the sideways-scrolling row.
+  useEffect(() => {
+    const row = chipsRef.current;
+    const chip = row?.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+    if (!row || !chip) return;
+    const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+  }, [active]);
+
   // A video of a different shape changes the card's height: re-aim.
   useEffect(() => {
     ratioRef.current = ratio;
     if (activeRef.current !== null) aim(activeRef.current);
   }, [ratio, aim]);
 
+  const exitFull = useCallback(() => {
+    setFull(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }, []);
+
+  const enterFull = useCallback(() => {
+    setFull(true);
+    const card = cardRef.current;
+    if (card && document.fullscreenEnabled && !document.fullscreenElement) {
+      card.requestFullscreen().catch(() => {});
+    }
+  }, []);
+
+  // Leaving the browser's full screen (Esc, swipe, system button) shrinks the card too.
+  useEffect(() => {
+    const onChange = () => !document.fullscreenElement && setFull(false);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  // No page scrolling behind the full-screen video.
+  useEffect(() => {
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [full]);
+
   const close = useCallback(() => {
+    setFull(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     activeRef.current = null;
     setActive(null);
     setPlaying(false);
@@ -328,15 +373,19 @@ export default function GlobeVideos() {
   }, [select]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (full) exitFull();
+      else close();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [close]);
+  }, [close, exitFull, full]);
 
   const dest: Destination | null = active === null ? null : DESTINATIONS[active];
 
   return (
-    <section className="relative z-10 py-24 bg-midnight overflow-hidden" id="globe-videos">
+    <section className={`relative ${full ? "z-[90]" : "z-10"} py-24 bg-midnight overflow-hidden`} id="globe-videos">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         <div className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
@@ -348,13 +397,36 @@ export default function GlobeVideos() {
           </p>
         </div>
 
+        {/* Places: one row above the globe; scrolls sideways when it doesn't fit. */}
+        <div ref={chipsRef} className="globe-chips mb-5 -mx-6 md:mx-0 overflow-x-auto">
+          <div className="flex gap-2 w-max mx-auto px-6 md:px-0">
+            {DESTINATIONS.map((d, i) => (
+              <button
+                key={d.id}
+                type="button"
+                data-chip={i}
+                onPointerMove={(e) => pointedAt(e) && select(i)}
+                onClick={() => select(i)}
+                className={`shrink-0 min-h-[40px] px-4 rounded-full border text-sm whitespace-nowrap transition-colors ${
+                  active === i
+                    ? "border-gold-400 text-gold-300 bg-gold-500/10"
+                    : "border-white/10 text-neutral-300 bg-white/[0.03] hover:border-gold-400/60 hover:text-gold-300"
+                }`}
+              >
+                {d.name}
+                {d.videos.length > 1 && <span className="ml-1.5 text-xs text-gold-400/80">×{d.videos.length}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div
           ref={stageRef}
           className="globe-stage relative h-[560px] md:h-[640px] rounded-3xl overflow-hidden border border-white/10 bg-[radial-gradient(ellipse_at_50%_55%,#17171b_0%,#0a0b0e_70%)]"
           onPointerEnter={(e) => e.pointerType === "mouse" && (pointerInside.current = true)}
           onPointerLeave={() => (pointerInside.current = false)}
         >
-          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-pan-y" aria-hidden="true" />
+          <canvas ref={canvasRef} className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-none" aria-hidden="true" />
 
           {DESTINATIONS.map((d, i) => (
             <button
@@ -373,7 +445,8 @@ export default function GlobeVideos() {
           ))}
 
           <div
-            className={`globe-card${dest ? " is-open" : ""}${ratio < 1 ? " is-portrait" : ""}`}
+            ref={cardRef}
+            className={`globe-card${dest ? " is-open" : ""}${ratio < 1 ? " is-portrait" : ""}${full && dest ? " is-full" : ""}`}
             style={{ "--r": ratio } as React.CSSProperties}
             aria-hidden={!dest}
           >
@@ -417,37 +490,44 @@ export default function GlobeVideos() {
                     </div>
                   )}
                 </div>
-                <div className="absolute top-3 right-3 flex gap-2">
-                  <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
-                    {muted ? <MutedIcon /> : <SoundIcon />}
-                  </button>
-                  <button type="button" className="globe-icon-btn" onClick={close} aria-label="Close">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" strokeWidth={2} strokeLinecap="round" /></svg>
-                  </button>
-                </div>
+                {full ? (
+                  <div className="globe-full-bar">
+                    <button
+                      type="button"
+                      className="globe-back-btn"
+                      onClick={() => { exitFull(); close(); }}
+                      aria-label="Back to the globe"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      <span>Back</span>
+                    </button>
+                    <div className="flex gap-2">
+                      <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
+                        {muted ? <MutedIcon /> : <SoundIcon />}
+                      </button>
+                      <button type="button" className="globe-icon-btn" onClick={exitFull} aria-label="Exit full screen">
+                        <ShrinkIcon />
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="absolute top-3 right-3 flex gap-2">
+                    <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
+                      {muted ? <MutedIcon /> : <SoundIcon />}
+                    </button>
+                    <button type="button" className="globe-icon-btn" onClick={enterFull} aria-label="Full screen">
+                      <ExpandIcon />
+                    </button>
+                    <button type="button" className="globe-icon-btn" onClick={close} aria-label="Close">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" strokeWidth={2} strokeLinecap="round" /></svg>
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-2 mt-5">
-          {DESTINATIONS.map((d, i) => (
-            <button
-              key={d.id}
-              type="button"
-              onPointerMove={(e) => pointedAt(e) && select(i)}
-              onClick={() => select(i)}
-              className={`min-h-[44px] px-4 rounded-full border text-sm transition-colors ${
-                active === i
-                  ? "border-gold-400 text-gold-300 bg-gold-500/10"
-                  : "border-white/10 text-neutral-300 bg-white/[0.03] hover:border-gold-400/60 hover:text-gold-300"
-              }`}
-            >
-              {d.name}
-              {d.videos.length > 1 && <span className="ml-1.5 text-xs text-gold-400/80">×{d.videos.length}</span>}
-            </button>
-          ))}
-        </div>
       </div>
     </section>
   );
@@ -527,6 +607,22 @@ function SoundIcon() {
   return (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path d="M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ExpandIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ShrinkIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
