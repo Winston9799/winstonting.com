@@ -42,7 +42,7 @@ export const SEO = {
     title: "Winston's Adventure | Personal Website",
     absoluteTitle: true,
     description:
-      "Winston's travel films from the road — point to a place on an interactive globe and watch short videos from France, Italy, Switzerland, Sweden and Istanbul.",
+      "Short travel films from places around the world. Point to a place on an interactive globe and watch a few quiet moments from each journey.",
     keywords: ["Winston travels", "travel videos", "travel films", "travel blog", "Europe travel", "Mont-Saint-Michel"],
     path: "/",
     jsonLd: {

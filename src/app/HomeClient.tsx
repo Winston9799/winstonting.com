@@ -1,65 +1,11 @@
 // ─── HOMEPAGE CONTENT ─────────────────────────────────────────────────────────
 // Dark/gold rebrand — Hero → Globe videos → About → Explore cards → Hotel showcase.
 // ─────────────────────────────────────────────────────────────────────────────
-"use client";
-
-import { useState, useEffect, useRef } from "react";
-import { preload } from "react-dom";
+// Server component: only HeroBackground and GlobeVideos run in the browser.
 import GlobeVideos from "@/components/GlobeVideos";
+import HeroBackground from "@/components/HeroBackground";
 import { SHOW_TRIP_PAGES } from "@/lib/features";
-
-// Hero background: the still frame shows straight away (it's the page's
-// largest element, so it decides how fast the page looks loaded); the video
-// is fetched only once the page has finished loading, then fades in over it.
-// Phones get a 720p cut (0.5 MB) instead of 1080p (2.2 MB); visitors with
-// Data Saver or reduced motion keep the still frame.
-const HERO_POSTER = "/hero-video-poster.webp";
-function HeroBackground() {
-  preload(HERO_POSTER, { as: "image", fetchPriority: "high" });
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saveData || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let cancelled = false;
-    const start = () => {
-      if (cancelled) return;
-      v.src = window.innerWidth < 768 ? "/hero-video-720.mp4" : "/hero-video.mp4";
-      v.play().catch(() => {});
-    };
-    const later = () => {
-      if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2500 });
-      else setTimeout(start, 1200);
-    };
-    if (document.readyState === "complete") later();
-    else window.addEventListener("load", later, { once: true });
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", later);
-    };
-  }, []);
-
-  const look = "absolute inset-0 w-full h-full object-cover filter brightness-[0.92] contrast-[1.05]";
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={HERO_POSTER} alt="Northern lights over snow-capped mountains by the sea" fetchPriority="high" className={look} />
-      <video
-        ref={ref}
-        muted
-        loop
-        playsInline
-        preload="none"
-        aria-hidden="true"
-        onPlaying={() => setPlaying(true)}
-        className={`${look} transition-opacity duration-1000 ${playing ? "opacity-100" : "opacity-0"}`}
-      />
-    </>
-  );
-}
+import { INSTAGRAM_URL } from "@/lib/socials";
 
 function ArrowIcon() {
   return (
@@ -95,7 +41,7 @@ export default function HomeClient() {
                 Winston&rsquo;s Adventure
               </h1>
               <p className="text-lg sm:text-xl text-neutral-300 font-medium max-w-2xl leading-relaxed">
-                Short films from the road, from Mont-Saint-Michel to Istanbul. Point to a place on the globe and travel along.
+                Short travel films from places around the world. Point to a place on the globe and travel along.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-8">
@@ -122,25 +68,27 @@ export default function HomeClient() {
           </h2>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
-              Winston&rsquo;s Adventure is a personal collection of short travel films recorded on journeys through
-              Europe and beyond. Each film captures a single, unhurried moment from a place: the tide around
-              Mont-Saint-Michel, the Eiffel Tower by day and after dark, the lakeside pier at Iseltwald on Lake
-              Brienz, the Matterhorn above Zermatt, the canals of Venice, the street cats of Istanbul and the
-              northern lights over Sweden.
+              Winston&rsquo;s Adventure is a collection of short travel films from places around the world. No grand
+              narration, no heavy editing: just a few quiet moments from each place, as it felt to be there.
             </p>
             <p>
-              The films are arranged on an interactive globe rather than in a list. Turning the globe and choosing
-              a place brings up the films recorded there, so the collection can be explored the way a trip is
-              planned: by place first. Some places hold more than one film, and new destinations are added as new
-              journeys are made. Films play with sound and can be opened full screen; on a phone, landscape films
-              look best with the phone turned sideways. On a computer, every place can also be found through the
-              search at the top of the page, by country, city or landmark.
+              Travel moments have a way of slipping away. The light, the sounds, the feeling of arriving somewhere
+              new. These films are here to hold on to them, to revisit them, and to share them with anyone who
+              enjoys a little wanderlust. New places arrive whenever a new journey does.
             </p>
             <p>
-              Every clip is original footage, kept short and lightly edited so that the place itself stays in
-              focus. The site is non-commercial, with no sponsors, partnerships or affiliate links, so nothing
-              here is promotional: each place appears simply because it was worth filming. Questions about any of
-              the places featured are welcome on Instagram.
+              Every clip is original footage, kept short and simple so the place can speak for itself. The site is
+              entirely non-commercial, with no sponsors, partnerships or affiliate links. Every place is here for
+              one reason only: it was worth filming. Questions about any of them are always welcome on{" "}
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gold-300 underline underline-offset-4 decoration-gold-300/40 hover:text-gold-400 hover:decoration-gold-400 transition-colors"
+              >
+                Instagram
+              </a>
+              .
             </p>
           </div>
         </div>
