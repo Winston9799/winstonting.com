@@ -89,7 +89,7 @@ export default function HomeClient() {
                 Winston&rsquo;s Adventure
               </h1>
               <p className="text-lg sm:text-xl text-neutral-300 font-medium max-w-2xl leading-relaxed">
-                Next Adventure - Chengdu, China, a city full of heritage, culinary artistry, and modern design culture.
+                Short films from the road, from Mont-Saint-Michel to Istanbul. Point to a place on the globe and travel along.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-8">

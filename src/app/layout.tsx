@@ -38,8 +38,15 @@ const notoSansSC = Noto_Sans_SC({
 
 export const metadata: Metadata = {
   title: { default: "Winston Travels", template: "%s · Winston Travels" },
-  description: "Personal travel reference and itineraries.",
-  robots: { index: false, follow: false },
+  description: "Travel films and notes from the road.",
+  // Renders: index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1
+  robots: {
+    index: true,
+    follow: true,
+    "max-video-preview": -1,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
