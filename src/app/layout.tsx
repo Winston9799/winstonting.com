@@ -47,6 +47,10 @@ export const metadata: Metadata = {
     "max-image-preview": "large",
     "max-snippet": -1,
   },
+  // Google Search Console ownership check (HTML tag method)
+  verification: {
+    google: "0lKuAcuLj5OKWgwOl5YwHMgItdjAW56xG9Axw8qw0QE",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
