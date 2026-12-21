@@ -52,7 +52,9 @@ export const DESTINATIONS: Destination[] = [
     subtitle: "Italia",
     lat: 42.5,
     lng: 12.5,
-    videos: [{ src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg" }],
+    videos: [
+      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venezia · 威尼斯" },
+    ],
   },
   {
     id: "switzerland",
@@ -61,7 +63,9 @@ export const DESTINATIONS: Destination[] = [
     subtitle: "Schweiz · Suisse",
     lat: 46.8,
     lng: 8.23,
-    videos: [{ src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg" }],
+    videos: [
+      { src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg", caption: "Iseltwald · 伊瑟尔特瓦尔德" },
+    ],
   },
   {
     id: "france",
