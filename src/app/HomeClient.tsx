@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from "react";
 import GlobeVideos from "@/components/GlobeVideos";
+import { SHOW_TRIP_PAGES } from "@/lib/features";
 
 const EXTS = ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG"];
 function nextSrc(src: string): string | null {
@@ -92,8 +93,9 @@ export default function HomeClient() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-8">
-              <a className="btn-luxury-cta px-8 py-3.5" href="/trip/chengdu-sep-2026">
-                <span>View Itinerary</span>
+              {/* While the itinerary is hidden, the button leads to the globe instead. */}
+              <a className="btn-luxury-cta px-8 py-3.5" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
+                <span>{SHOW_TRIP_PAGES ? "View Itinerary" : "Explore"}</span>
                 <ArrowIcon />
               </a>
             </div>
@@ -118,13 +120,14 @@ export default function HomeClient() {
               记录旅程灵感，探索下一段值得期待的旅行
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 gap-6 ${SHOW_TRIP_PAGES ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             {[
               {
                 title: "成都探索之旅",
                 desc: "8 days across Chengdu's best cultural and nature spots. Including ancient alleys, giant pandas, and culinary adventures.",
                 href: "/trip/chengdu-sep-2026",
                 cta: "View Trip",
+                trip: true,
               },
               {
                 title: "Next Destination",
@@ -140,7 +143,7 @@ export default function HomeClient() {
                 cta: "Reach out",
                 noMobileGold: true,
               },
-            ].map((card) => (
+            ].filter((card) => SHOW_TRIP_PAGES || !card.trip).map((card) => (
               <article key={card.title}
                 className="relative group rounded-2xl glass-card card-sweep p-8 transition-all duration-300 ease-out hover:shadow-2xl hover:shadow-gold-500/10 flex flex-col justify-between overflow-hidden">
                 <div className="space-y-4">

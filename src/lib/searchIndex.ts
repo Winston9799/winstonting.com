@@ -4,6 +4,8 @@
 // href entries like "/trip/chengdu-sep-2026#day-3" rely on each day card in
 // ChengduTrip.tsx having a matching id="day-3" and the page reading that hash
 // on load to scroll/select the right day (see ChengduTrip.tsx's useEffect).
+import { SHOW_TRIP_PAGES } from "./features";
+
 export interface SearchEntry {
   label: string;
   description: string;
@@ -12,7 +14,7 @@ export interface SearchEntry {
   href: string;
 }
 
-export const SEARCH_INDEX: SearchEntry[] = [
+const ALL_ENTRIES: SearchEntry[] = [
   { label: "Home", description: "Winston's Adventure — homepage", href: "/" },
   { label: "Contact Me", description: "Get in touch with Winston", href: "/contact" },
   {
@@ -70,3 +72,8 @@ export const SEARCH_INDEX: SearchEntry[] = [
     href: "/trip/chengdu-sep-2026#day-8",
   },
 ];
+
+// Hidden pages stay out of the results (see SHOW_TRIP_PAGES in features.ts).
+export const SEARCH_INDEX: SearchEntry[] = ALL_ENTRIES.filter(
+  (e) => SHOW_TRIP_PAGES || !e.href.startsWith("/trip"),
+);
