@@ -1,9 +1,10 @@
 // ─── HOMEPAGE CONTENT ─────────────────────────────────────────────────────────
-// Dark/gold rebrand — Hero → Explore cards → Hotel showcase.
+// Dark/gold rebrand — Hero → Globe videos → Explore cards → Hotel showcase.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
 import { useState, useEffect } from "react";
+import GlobeVideos from "@/components/GlobeVideos";
 
 const EXTS = ["jpg", "JPG", "jpeg", "JPEG", "png", "PNG"];
 function nextSrc(src: string): string | null {
@@ -101,6 +102,9 @@ export default function HomeClient() {
 
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-midnight to-transparent pointer-events-none" />
       </section>
+
+      {/* ── GLOBE VIDEOS (places live in src/lib/destinations.ts) ─────────── */}
+      <GlobeVideos />
 
       {/* ── EXPLORE ───────────────────────────────────────────────────────── */}
       <section className="relative z-10 py-24 bg-midnight overflow-hidden" id="explore-section">
