@@ -260,22 +260,12 @@ body {
   }
   .globe-card.is-open { transform: translate(0, -50%); }
 }
-/* The card follows the video's own shape (--r = width ÷ height, set by
-   GlobeVideos.tsx), so a video is never cropped. On phones a vertical video
-   stands centred at the stage's full height. */
-.globe-card { aspect-ratio: var(--r, 1.6); }
+/* Phones: the card always fills the stage, whatever the video's shape — the
+   video sits centred on black (letterboxed), so nothing jumps when a clip of
+   another shape loads. Desktop: the card follows the video's own shape
+   (--r = width ÷ height, set by GlobeVideos.tsx), so a video is never cropped. */
 @media (max-width: 767px) {
-  .globe-card.is-portrait {
-    top: 12px;
-    bottom: auto;
-    left: 50%;
-    right: auto;
-    height: calc(100% - 24px);
-    width: auto;
-    max-width: calc(100% - 24px);
-    transform: translate(-50%, 48px);
-  }
-  .globe-card.is-portrait.is-open { transform: translate(-50%, 0); }
+  .globe-card { top: 12px; background: #000; container-type: size; }
 }
 @media (min-width: 768px) {
   .globe-card { aspect-ratio: var(--r, 1.6); max-height: 88%; }
@@ -414,4 +404,39 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 }
 @media (prefers-reduced-motion: reduce) {
   .globe-chips-arrow { animation: none; }
+}
+
+/* Phone, landscape video: hint under the video to go full screen and turn the
+   phone sideways. The phone icon tips over to show the move. */
+.globe-rotate-hint {
+  position: absolute;
+  left: 50%;
+  /* just below the letterboxed video: half the card + half the video's height */
+  top: calc(50cqh + 100cqw / var(--r, 1.78) / 2 + 14px);
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: left;
+  color: #f3e7c4;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(246, 190, 57, 0.4);
+}
+.globe-rotate-hint:active { background: rgba(246, 190, 57, 0.2); }
+.globe-rotate-icon { color: #f6be39; flex-shrink: 0; animation: rotatePhone 2.4s ease-in-out infinite; }
+@keyframes rotatePhone {
+  0%, 30% { transform: rotate(0deg); }
+  55%, 85% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .globe-rotate-icon { animation: none; }
 }
