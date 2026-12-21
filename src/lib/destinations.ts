@@ -58,6 +58,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 8.23,
     videos: [
       { src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg", caption: "Iseltwald" },
+      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", caption: "Matterhorn, Zermatt" },
     ],
   },
   {
