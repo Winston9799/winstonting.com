@@ -103,6 +103,16 @@ export default function GlobeVideos() {
   const [full, setFull] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
+  const openedAt = useRef(0);
+  // Phone layout (matches the CSS breakpoint): fixed-size card, rotate hint.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const set = () => setPhone(mq.matches);
+    set();
+    mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, []);
 
   // Animation state lives in refs so the frame loop never re-renders React.
   const view = useRef<View>({ ...HOME });
@@ -125,19 +135,12 @@ export default function GlobeVideos() {
     const wide = w >= 768;
     const [phi, theta] = anglesFor(d.lat, d.lng);
     const scale = wide ? 2.1 : 1.9;
-    // Phone: the card sits along the bottom, so tilt the globe until the place
-    // is in the middle of the space above it. (Shifting a tall canvas up with
-    // cobe's offset leaves a black box, so tilt instead.)
-    // A vertical video on a phone fills the stage's height, so there's no
-    // space above it: leave the globe centred behind it.
-    const R = 0.8 * (Math.min(w, h) / 2) * scale;
-    const portraitPhone = !wide && ratioRef.current < 1;
-    const cardH = (w - 24) / ratioRef.current + 12;
-    const above = (h - cardH) / 2; // where the place should land, from the top
-    const lift = wide || portraitPhone ? 0 : Math.asin(Math.max(0, Math.min(0.9, (h / 2 - above) / R)));
+    // Phone: the card fills the whole stage whatever the video's shape, so
+    // the globe just turns to the place behind it.
+    openedAt.current = performance.now();
     target.current = {
       phi: nearestAngle(view.current.phi, phi),
-      theta: theta - lift,
+      theta,
       scale,
       // Desktop: globe slides left, card sits on the right.
       sx: wide ? -w * 0.22 : 0,
@@ -205,14 +208,13 @@ export default function GlobeVideos() {
     row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
   }, [active]);
 
-  // A video of a different shape changes the card's height: re-aim.
   useEffect(() => {
     ratioRef.current = ratio;
-    if (activeRef.current !== null) aim(activeRef.current);
-  }, [ratio, aim]);
+  }, [ratio]);
 
   const exitFull = useCallback(() => {
     setFull(false);
+    try { (screen.orientation as ScreenOrientation & { unlock?: () => void }).unlock?.(); } catch {}
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }, []);
 
@@ -220,7 +222,16 @@ export default function GlobeVideos() {
     setFull(true);
     const card = cardRef.current;
     if (card && document.fullscreenEnabled && !document.fullscreenElement) {
-      card.requestFullscreen().catch(() => {});
+      card.requestFullscreen()
+        .then(() => {
+          // Android: turn a landscape video sideways by itself. (iPhone can't;
+          // the hint on the card asks the visitor to turn the phone.)
+          if (ratioRef.current > 1 && window.matchMedia("(max-width: 767px)").matches) {
+            const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+            return o.lock?.("landscape");
+          }
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -318,6 +329,9 @@ export default function GlobeVideos() {
     const frame = () => {
       raf = requestAnimationFrame(frame);
       if (!visible) return;
+      // Phone: once the card has slid in it covers the whole globe, so stop
+      // drawing it (keeps the video smooth on slower phones).
+      if (w < 768 && activeRef.current !== null && performance.now() - openedAt.current > 1800) return;
       const v = view.current, t = target.current;
       if (activeRef.current === null && !pointerInside.current && !drag.current && !reduced) {
         // Sway gently either side of the places instead of spinning away.
@@ -521,6 +535,12 @@ export default function GlobeVideos() {
                   onShape={setRatio}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
+                {phone && ratio > 1 && !full && (
+                  <button type="button" className="globe-rotate-hint" onClick={enterFull}>
+                    <RotatePhoneIcon />
+                    <span>Tap for full screen, then rotate</span>
+                  </button>
+                )}
                 <div className="absolute left-5 right-5 bottom-4 flex items-end justify-between gap-4">
                   <div>
                     {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
@@ -680,6 +700,15 @@ function ShrinkIcon() {
   return (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function RotatePhoneIcon() {
+  return (
+    <svg className="globe-rotate-icon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+      <rect x="7" y="2.5" width="10" height="19" rx="2" strokeWidth={1.8} />
+      <path d="M11 18.5h2" strokeWidth={1.8} strokeLinecap="round" />
     </svg>
   );
 }
