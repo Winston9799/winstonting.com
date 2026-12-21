@@ -116,10 +116,13 @@ export default function GlobeVideos() {
     // Phone: the card sits along the bottom, so tilt the globe until the place
     // is in the middle of the space above it. (Shifting a tall canvas up with
     // cobe's offset leaves a black box, so tilt instead.)
+    // A vertical video on a phone fills the stage's height, so there's no
+    // space above it: leave the globe centred behind it.
     const R = 0.8 * (Math.min(w, h) / 2) * scale;
-    const cardH = (w - 24) / Math.max(ratioRef.current, 0.8) + 12;
+    const portraitPhone = !wide && ratioRef.current < 1;
+    const cardH = (w - 24) / ratioRef.current + 12;
     const above = (h - cardH) / 2; // where the place should land, from the top
-    const lift = wide ? 0 : Math.asin(Math.max(0, Math.min(0.9, (h / 2 - above) / R)));
+    const lift = wide || portraitPhone ? 0 : Math.asin(Math.max(0, Math.min(0.9, (h / 2 - above) / R)));
     target.current = {
       phi: nearestAngle(view.current.phi, phi),
       theta: theta - lift,
@@ -338,11 +341,7 @@ export default function GlobeVideos() {
 
           <div
             className={`globe-card${dest ? " is-open" : ""}${ratio < 1 ? " is-portrait" : ""}`}
-            style={{
-              "--r": ratio,
-              // On phones a tall video would hide the globe: show at most 4:5.
-              "--rm": Math.max(ratio, 0.8),
-            } as React.CSSProperties}
+            style={{ "--r": ratio } as React.CSSProperties}
             aria-hidden={!dest}
           >
             {dest && (
@@ -454,7 +453,7 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
     <>
       <video
         ref={ref}
-        className="absolute inset-0 w-full h-full object-cover cursor-pointer"
+        className="absolute inset-0 w-full h-full object-contain cursor-pointer"
         src={src}
         poster={poster}
         muted={muted}
