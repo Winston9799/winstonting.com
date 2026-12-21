@@ -123,16 +123,14 @@ export default function HomeClient() {
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
               Winston&rsquo;s Adventure is a personal collection of short travel films gathered from journeys
-              around the world. Each film captures a single, unhurried moment from a place: a famous landmark at
-              dusk, a quiet lakeside morning, a mountain above the clouds, a city street as it wakes up, or the
-              sky lit up on a winter night.
+              around the world. Each film captures a single, unhurried moment from a place, just as it felt to be
+              there.
             </p>
             <p>
-              Rather than a list, the films live on an interactive globe. Turn it, choose a place, and the films
-              recorded there appear, so the collection can be explored the way a trip is planned: by place first.
-              Some places hold more than one film, and new destinations are added as new journeys are made. Films
-              play with sound and can be opened full screen; on a phone, landscape films look best with the phone
-              turned sideways. On a computer, places can also be found through the search at the top of the page.
+              The idea is simple: to keep the best moments of travel from fading. Photos and memories blur over
+              time, but a short film holds on to the light, the sound and the mood of a place. This site is a
+              way to save those moments, look back on them, and share them with anyone who enjoys seeing the
+              world. New places are added as new journeys are made.
             </p>
             <p>
               Every clip is original footage, kept short and lightly edited so the place itself stays in focus.
