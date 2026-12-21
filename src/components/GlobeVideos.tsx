@@ -69,6 +69,13 @@ function homeView(): View {
 }
 const HOME = homeView();
 
+// Pointing selects a place, but only when the mouse itself moved onto it:
+// a hotspot gliding under a still cursor (the globe turning, the page
+// scrolling) must not change what is playing. Touch selects by tapping.
+function pointedAt(e: React.PointerEvent) {
+  return e.pointerType === "mouse" && (e.movementX !== 0 || e.movementY !== 0);
+}
+
 export default function GlobeVideos() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -315,7 +322,7 @@ export default function GlobeVideos() {
               aria-label={`${d.name} ${d.nameEn}`}
               aria-pressed={active === i}
               className={`globe-hot${active === i ? " is-active" : ""}`}
-              onPointerEnter={(e) => e.pointerType === "mouse" && select(i)}
+              onPointerMove={(e) => pointedAt(e) && select(i)}
               onClick={() => select(i)}
             >
               <span className="globe-hot-dot" />
@@ -388,7 +395,7 @@ export default function GlobeVideos() {
             <button
               key={d.id}
               type="button"
-              onPointerEnter={(e) => e.pointerType === "mouse" && select(i)}
+              onPointerMove={(e) => pointedAt(e) && select(i)}
               onClick={() => select(i)}
               className={`min-h-[44px] px-4 rounded-full border text-sm transition-colors ${
                 active === i
