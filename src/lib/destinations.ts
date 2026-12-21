@@ -37,10 +37,11 @@ export const DESTINATIONS: Destination[] = [
   {
     id: "sweden",
     name: "Sweden",
-    subtitle: "Stockholm",
     lat: 59.33,
     lng: 18.07,
-    videos: [{ src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg" }],
+    videos: [
+      { src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg", caption: "Northern lights" },
+    ],
   },
   {
     id: "italy",
@@ -68,6 +69,8 @@ export const DESTINATIONS: Destination[] = [
     lng: 2.4,
     videos: [
       { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel" },
+      { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", caption: "Eiffel Tower by day, Paris" },
+      { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", caption: "Eiffel Tower by night, Paris" },
     ],
   },
   {
