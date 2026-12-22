@@ -375,9 +375,10 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 .globe-back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  /* The chevron icon has empty space on its right, so no extra gap. */
+  gap: 0;
   height: 40px;
-  padding: 0 16px 0 12px;
+  padding: 0 16px 0 10px;
   border-radius: 999px;
   color: #fff;
   font-size: 14px;
@@ -386,6 +387,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .globe-back-btn:hover { border-color: #f6be39; color: #f6be39; }
+.globe-back-btn svg { margin-right: -1px; }
 
 /* Place tags above the globe: one row that scrolls sideways when it doesn't
    fit. A side with more tags past it fades out and gets an arrow button. */
