@@ -703,6 +703,9 @@ export default function GlobeVideos() {
                 </div>
                 {full ? (
                   <div className="globe-full-bar">
+                    <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
+                      {muted ? <MutedIcon /> : <SoundIcon />}
+                    </button>
                     <button
                       type="button"
                       className="globe-back-btn"
@@ -712,11 +715,6 @@ export default function GlobeVideos() {
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
                       <span>Back</span>
                     </button>
-                    <div className="flex gap-2">
-                      <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
-                        {muted ? <MutedIcon /> : <SoundIcon />}
-                      </button>
-                    </div>
                   </div>
                 ) : (
                   <div className="absolute top-3 right-3 flex gap-2">
@@ -794,7 +792,8 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
       />
       {!playing && (
         <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
-          <svg viewBox="0 0 24 24" className="w-7 h-7 translate-x-[2px]" fill="currentColor" aria-hidden="true">
+          {/* The triangle's own shape already sits optically centred in its box. */}
+          <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
             <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
           </svg>
         </button>

@@ -367,7 +367,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   z-index: 3;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 8px;
   padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent);
 }
