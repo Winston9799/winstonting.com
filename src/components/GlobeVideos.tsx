@@ -144,7 +144,7 @@ export default function GlobeVideos() {
   // vertical phone videos.
   const [ratio, setRatio] = useState(16 / 10);
   // Full screen: the card grows to fill the screen (the same <video>, so it
-  // keeps playing); Back shrinks it to the card again, still playing. Uses the browser's real full screen where it exists;
+  // keeps playing); the shrink button returns it to the card, still playing. Uses the browser's real full screen where it exists;
   // on iPhone, which only allows that for bare videos, it fills the window.
   const [full, setFull] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -703,20 +703,12 @@ export default function GlobeVideos() {
                 </div>
                 {full ? (
                   <div className="globe-full-bar">
-                    <button
-                      type="button"
-                      className="globe-back-btn"
-                      onClick={exitFull}
-                      aria-label="Back to the video card"
-                    >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      <span>Back</span>
+                    <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
+                      {muted ? <MutedIcon /> : <SoundIcon />}
                     </button>
-                    <div className="flex gap-2">
-                      <button type="button" className="globe-icon-btn" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn sound on" : "Mute"}>
-                        {muted ? <MutedIcon /> : <SoundIcon />}
-                      </button>
-                    </div>
+                    <button type="button" className="globe-icon-btn" onClick={exitFull} aria-label="Exit full screen">
+                      <ShrinkIcon />
+                    </button>
                   </div>
                 ) : (
                   <div className="absolute top-3 right-3 flex gap-2">
@@ -794,7 +786,8 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
       />
       {!playing && (
         <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
-          <svg viewBox="0 0 24 24" className="w-7 h-7 translate-x-[2px]" fill="currentColor" aria-hidden="true">
+          {/* The triangle's own shape already sits optically centred in its box. */}
+          <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
             <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
           </svg>
         </button>
@@ -823,6 +816,15 @@ function ExpandIcon() {
   return (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+// The reverse of ExpandIcon: corners pointing in, to leave full screen.
+function ShrinkIcon() {
+  return (
+    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
