@@ -142,6 +142,7 @@ export default function GlobeVideos() {
   // The card takes each video's own shape (width ÷ height), read from the
   // video file itself, so nothing is cropped: wide for landscape, tall for
   // vertical phone videos.
+  const [moving, setMoving] = useState(false);
   const [ratio, setRatio] = useState(16 / 10);
   // Full screen: the card grows to fill the screen (the same <video>, so it
   // keeps playing); the shrink button returns it to the card, still playing. Uses the browser's real full screen where it exists;
@@ -685,6 +686,7 @@ export default function GlobeVideos() {
                   key={dest.id}
                   videos={dest.videos}
                   clip={clip}
+                  onMoving={setMoving}
                   setClip={setClip}
                   muted={muted}
                   playing={playing}
@@ -692,7 +694,7 @@ export default function GlobeVideos() {
                   onShape={setRatio}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-                {phone && ratio > 1 && !full && (
+                {phone && ratio > 1 && !full && !moving && (
                   <button key={`hint-${dest.id}-${clip}`} type="button" className="globe-rotate-hint" onClick={enterFull}>
                     <RotatePhoneIcon />
                     <span>Tap for full screen, then rotate</span>
@@ -700,7 +702,7 @@ export default function GlobeVideos() {
                 )}
                 {/* Already full screen, phone upright: just say to turn it.
                     Hidden by CSS once the phone is sideways. */}
-                {phone && ratio > 1 && full && (
+                {phone && ratio > 1 && full && !moving && (
                   <div key={`note-${dest.id}-${clip}`} className="globe-rotate-hint is-note" role="note">
                     <RotatePhoneIcon />
                     <span>Rotate your phone to watch it larger</span>
@@ -777,9 +779,10 @@ const GLIDE = "0.6s cubic-bezier(0.25, 0.8, 0.25, 1)";
 
 type Clip = { src?: string; poster?: string };
 
-function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape }: {
+function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape, onMoving }: {
   videos: Clip[]; clip: number; setClip: (n: number) => void; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
+  onMoving: (moving: boolean) => void;
 }) {
   const n = videos.length;
   const boxRef = useRef<HTMLDivElement>(null);
@@ -789,6 +792,28 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
   const viewRef = useRef(view);
   viewRef.current = view;
   useEffect(() => { setView({ s: 1, x: 0, y: 0 }); }, [clip]);
+
+  // "Moving": a finger is swiping, or the track is still gliding into place
+  // after a swipe or a dot tap. Hints over the card wait until it's still.
+  const [moving, setMoving] = useState(false);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const settle = () => {
+    setMoving(true);
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => setMoving(false), 650);
+  };
+  const dragged = useRef(false);
+  useEffect(() => {
+    if (drag !== 0) { dragged.current = true; clearTimeout(settleTimer.current); setMoving(true); }
+    else if (dragged.current) { dragged.current = false; settle(); }
+  }, [drag]);
+  const firstClip = useRef(true);
+  useEffect(() => {
+    if (firstClip.current) { firstClip.current = false; return; }
+    settle();
+  }, [clip]);
+  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  useEffect(() => { onMoving(moving); }, [moving, onMoving]);
   const g = useRef({
     pts: new Map<number, { x: number; y: number }>(),
     start: { x: 0, y: 0 }, moved: false, swiping: false, captured: false,
