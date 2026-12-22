@@ -81,6 +81,10 @@ function homeView(): View {
 }
 const HOME = homeView();
 
+// Where a label may sit, tried in order: level with its dot, then nudged up or
+// down (px) when places are close together.
+const LABEL_NUDGES = [0, -28, 28, -56, 56, -84, 84];
+
 // Pointing selects a place, but only when the mouse itself moved onto it:
 // a hotspot gliding under a still cursor (the globe turning, the page
 // scrolling) must not change what is playing. Touch selects by tapping.
@@ -396,8 +400,10 @@ export default function GlobeVideos() {
 
         draw();
 
-        // Pin each hotspot to its spot on the globe; hide labels that would
-        // overlap one already placed (the active one is placed first).
+        // Pin each hotspot to its spot on the globe. Each label takes the first
+        // free spot: beside its dot, else nudged up or down with a thin line
+        // back to the dot, so close-together places all keep their names.
+        // The active place is placed first.
         const R = 0.8 * (Math.min(w, h) / 2) * v.scale;
         const cx = w / 2 + v.sx, cy = h / 2 + v.sy;
         const placed: [number, number, number, number][] = [];
@@ -416,17 +422,38 @@ export default function GlobeVideos() {
           el.style.opacity = shown ? "1" : "0";
           el.style.pointerEvents = shown ? "auto" : "none";
           const label = el.lastElementChild as HTMLElement | null;
-          if (!label) continue;
+          const line = label?.previousElementSibling as HTMLElement | null;
+          if (!label || !line) continue;
           const lw = label.offsetWidth;
-          const right: [number, number, number, number] = [x + 14, y - 12, x + 14 + lw, y + 12];
-          const left: [number, number, number, number] = [x - 14 - lw, y - 12, x - 14, y + 12];
           // A label may not cover another label, nor another place's dot.
           const free = (r: number[]) =>
             !placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]) &&
             !pts.some((o, j) => j !== i && o.z > 0.12 && o.x + 8 > r[0] && o.x - 8 < r[2] && o.y + 8 > r[1] && o.y - 8 < r[3]);
-          if (shown && free(right)) { label.dataset.side = "right"; placed.push(right); }
-          else if (shown && free(left)) { label.dataset.side = "left"; placed.push(left); }
-          else label.dataset.side = "none";
+          let spot: { side: "right" | "left"; dy: number; gap: number } | null = null;
+          if (shown) {
+            for (const dy of LABEL_NUDGES) {
+              const gap = dy ? 26 : 14;
+              for (const side of ["right", "left"] as const) {
+                const r: [number, number, number, number] = side === "right"
+                  ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
+                  : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
+                if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
+              }
+              if (spot) break;
+            }
+          }
+          if (!spot) { label.dataset.side = "none"; line.style.opacity = "0"; continue; }
+          label.dataset.side = spot.side;
+          const dx = spot.side === "right" ? spot.gap : -spot.gap;
+          label.style.setProperty("--dx", `${dx}px`);
+          label.style.setProperty("--dy", `${spot.dy}px`);
+          if (spot.dy) {
+            // From the dot's edge to the label's near edge.
+            const len = Math.hypot(dx, spot.dy) - 6;
+            line.style.width = `${Math.max(0, len)}px`;
+            line.style.transform = `rotate(${Math.atan2(spot.dy, dx)}rad) translateX(6px)`;
+            line.style.opacity = "1";
+          } else line.style.opacity = "0";
         }
       };
       raf = requestAnimationFrame(frame);
@@ -571,6 +598,7 @@ export default function GlobeVideos() {
               onClick={() => select(i)}
             >
               <span className="globe-hot-dot" />
+              <span className="globe-hot-line" aria-hidden="true" />
               <span className="globe-hot-label">{d.name}</span>
             </button>
           ))}
