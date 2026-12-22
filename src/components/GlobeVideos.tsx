@@ -740,6 +740,8 @@ export default function GlobeVideos() {
 //     double-tap zooms in or back out.
 //   • tap: play/pause. A vertical swipe at normal size still scrolls the page.
 const CLIP_ZOOM_MAX = 4;
+// How a let-go swipe glides into place: unhurried, easing gently to a stop.
+const GLIDE = "0.6s cubic-bezier(0.25, 0.8, 0.25, 1)";
 
 type Clip = { src?: string; poster?: string };
 
@@ -886,12 +888,25 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         className="absolute inset-0 flex"
         style={{
           transform: `translate3d(calc(${-clip * 100}% + ${drag}px), 0, 0)`,
-          transition: touching ? "none" : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+          transition: touching ? "none" : `transform ${GLIDE}`,
           willChange: "transform",
         }}
       >
-        {videos.map((v, k) => (
-          <div key={k} className="relative shrink-0 w-full h-full bg-black">
+        {videos.map((v, k) => {
+          // How far this clip is from the middle, in card widths: it fades
+          // and shrinks a little as it moves away, so a swipe feels soft.
+          const w = boxRef.current?.clientWidth || 1;
+          const m = Math.min(1, Math.abs(k - clip + drag / w));
+          return (
+          <div
+            key={k}
+            className="relative shrink-0 w-full h-full"
+            style={{
+              opacity: 1 - 0.8 * m,
+              transform: `scale(${1 - 0.08 * m})`,
+              transition: touching ? "none" : `opacity ${GLIDE}, transform ${GLIDE}`,
+            }}
+          >
             {k === clip ? (
               <ClipPlayer
                 key={clip}
@@ -912,7 +927,8 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               <img src={v.poster} alt="" draggable={false} className="absolute inset-0 w-full h-full object-contain" />
             ) : null}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
