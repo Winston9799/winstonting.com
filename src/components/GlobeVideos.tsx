@@ -1051,15 +1051,18 @@ function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlayin
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
   }, [muted]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (!run) { v.pause(); return; }
+    if (!run) return;
     let current = true;
     // A browser may refuse sound without a fresh tap (e.g. the next video
     // on an iPhone): fall back to showing the play button.
     v.play().catch(() => { if (current) onPlaying(false); });
-    return () => { current = false; };
+    // Also runs when the clip is taken away (another place, card closed): on
+    // an iPhone a removed video keeps sounding. A layout effect, so it stops
+    // before it leaves the page.
+    return () => { current = false; v.pause(); };
   }, [run, onPlaying]);
   // Once out of sight, rewind and put the cover back for the next visit.
   useEffect(() => {
