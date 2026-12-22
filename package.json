@@ -7,7 +7,7 @@
     "prebuild": "node scripts/lastmod.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "next": "^16.3.1",

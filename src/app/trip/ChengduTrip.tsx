@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/set-state-in-effect, @next/next/no-img-element, react/no-unescaped-entities --
+   Legacy Chinese itinerary, hidden behind SHOW_TRIP_PAGES; revisit these if it comes back. */
 // ─── CHENGDU ITINERARY PAGE ───────────────────────────────────────────────────
 // Full single-page trip layout: hero, flight/hotel summary cards, the
 // day-by-day carousel (DAYS below), a food list, travel tips, and a lightbox

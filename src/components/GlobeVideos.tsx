@@ -203,7 +203,7 @@ export default function GlobeVideos() {
     setClip(0);
     setPlaying(false);
     aim(i);
-  }, [aim]);
+  }, [aim, setClip, setPlaying]);
 
   // Sideways-scrolling place row: which ends have more tags hidden past them
   // (fades that side), and a one-time nudge the first time
@@ -329,7 +329,7 @@ export default function GlobeVideos() {
     setActive(null);
     setPlaying(false);
     target.current = { ...HOME, phi: nearestAngle(view.current.phi, base.current) };
-  }, []);
+  }, [setPlaying]);
 
   // Build the globe only when its section is about to scroll into view: the
   // WebGL set-up is the heaviest work on the page, and most visitors land on
@@ -791,32 +791,33 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
   const boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState(0);
   const [touching, setTouching] = useState(false);
-  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
+  // Zoom/pan of the shown clip. Stored with the clip it belongs to, so a new
+  // clip always starts unzoomed.
+  const [zoom, setZoom] = useState({ clip, s: 1, x: 0, y: 0 });
+  const view = zoom.clip === clip ? zoom : { clip, s: 1, x: 0, y: 0 };
+  const setView = (v: { s: number; x: number; y: number }) => setZoom({ clip, ...v });
   const viewRef = useRef(view);
-  viewRef.current = view;
-  useEffect(() => { setView({ s: 1, x: 0, y: 0 }); }, [clip]);
+  useEffect(() => { viewRef.current = view; });
+
+  // The card's width, for turning a swipe distance into a fraction of a clip.
+  const [boxW, setBoxW] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const ro = new ResizeObserver(() => setBoxW(box.clientWidth || 1));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
 
   // "Moving": a finger is swiping, or the track is still gliding into place
-  // after a swipe or a dot tap. Hints over the card wait until it's still.
-  const [moving, setMoving] = useState(false);
-  const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const settle = () => {
-    setMoving(true);
-    clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => setMoving(false), SETTLE_MS);
-  };
-  const dragged = useRef(false);
+  // after a swipe, a dot tap or the next clip starting. Hints over the card
+  // wait until it's still.
+  const [settledClip, setSettledClip] = useState(clip);
   useEffect(() => {
-    if (drag !== 0) { dragged.current = true; clearTimeout(settleTimer.current); setMoving(true); }
-    else if (dragged.current) { dragged.current = false; settle(); }
-  }, [drag]);
-  const shownClip = useRef(clip);
-  useEffect(() => {
-    if (shownClip.current === clip) return;
-    shownClip.current = clip;
-    settle();
+    const t = setTimeout(() => setSettledClip(clip), SETTLE_MS);
+    return () => clearTimeout(t);
   }, [clip]);
-  useEffect(() => () => clearTimeout(settleTimer.current), []);
+  const moving = drag !== 0 || settledClip !== clip;
   useEffect(() => { onMoving(moving); }, [moving, onMoving]);
   const g = useRef({
     pts: new Map<number, { x: number; y: number }>(),
@@ -956,8 +957,7 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         {videos.map((v, k) => {
           // How far this clip is from the middle, in card widths: it fades
           // and shrinks a little as it moves away, so a swipe feels soft.
-          const w = boxRef.current?.clientWidth || 1;
-          const m = Math.min(1, Math.abs(k - clip + drag / w));
+          const m = Math.min(1, Math.abs(k - clip + drag / boxW));
           return (
           <div
             key={k}

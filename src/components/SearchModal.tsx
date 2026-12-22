@@ -50,7 +50,7 @@ export default function SearchModal({ open, onClose }: { open: boolean; onClose:
 
   useEffect(() => {
     if (open) {
-      setQuery("");
+      // The header mounts this only while open, so the query starts empty.
       // Focus after the modal has actually mounted/painted.
       requestAnimationFrame(() => inputRef.current?.focus());
     }
