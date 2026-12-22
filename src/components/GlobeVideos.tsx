@@ -115,6 +115,8 @@ export default function GlobeVideos() {
   // speaker button mutes. Once playing, the next video of the same place
   // follows on its own; a new place starts paused again.
   const [playing, setPlaying] = useState(false);
+  const playingRef = useRef(false);
+  useEffect(() => { playingRef.current = playing; }, [playing]);
   const [muted, setMuted] = useState(false);
   // The card takes each video's own shape (width ÷ height), read from the
   // video file itself, so nothing is cropped: wide for landscape, tall for
@@ -396,9 +398,14 @@ export default function GlobeVideos() {
       const frame = () => {
         raf = requestAnimationFrame(frame);
         if (!visible) return;
-        // Phone: once the card has slid in it covers the whole globe, so stop
-        // drawing it (keeps the video smooth on slower phones).
-        if (w < 768 && activeRef.current !== null && performance.now() - openedAt.current > 1800) return;
+        // Once the globe has turned to the chosen place, stop drawing it while
+        // the video plays (and on phones, where the card covers it, as soon as
+        // the card is in): the video gets the whole machine and stays smooth.
+        if (
+          activeRef.current !== null &&
+          performance.now() - openedAt.current > 1800 &&
+          (w < 768 || (playingRef.current && !drag.current))
+        ) return;
         const v = view.current, t = target.current;
         if (activeRef.current === null && !pointerInside.current && !drag.current && !reduced) {
           // Sway gently either side of the places instead of spinning away.
