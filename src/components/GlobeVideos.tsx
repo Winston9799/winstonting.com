@@ -204,7 +204,7 @@ export default function GlobeVideos() {
   }, [aim]);
 
   // Sideways-scrolling place row: which ends have more tags hidden past them
-  // (shows an arrow + fade on that side), and a one-time nudge the first time
+  // (fades that side), and a one-time nudge the first time
   // the row comes into view so it's clear it can be swiped.
   const [more, setMore] = useState({ left: false, right: false });
   useEffect(() => {
@@ -240,10 +240,21 @@ export default function GlobeVideos() {
     };
   }, []);
 
-  const scrollChips = (dir: 1 | -1) => {
+  // The gold pill under the chosen place: slides to its tag's position.
+  const [pill, setPill] = useState({ left: 0, width: 0, show: false });
+  useEffect(() => {
     const row = chipsRef.current;
-    row?.scrollBy({ left: dir * row.clientWidth * 0.7, behavior: "smooth" });
-  };
+    if (!row) return;
+    const place = () => {
+      const chip = row.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+      if (chip) setPill({ left: chip.offsetLeft, width: chip.offsetWidth, show: true });
+      else setPill((p) => ({ ...p, show: false }));
+    };
+    place();
+    const resize = new ResizeObserver(place);
+    resize.observe(row);
+    return () => resize.disconnect();
+  }, [active]);
 
   // Keep the chosen place's tag in view in the sideways-scrolling row.
   useEffect(() => {
@@ -575,43 +586,56 @@ export default function GlobeVideos() {
           </p>
         </div>
 
-        {/* Places: one row above the globe; scrolls sideways when it doesn't fit. */}
-        <div className="relative mb-5">
-        <div
-          ref={chipsRef}
-          className={`globe-chips overflow-x-auto${more.left ? " more-left" : ""}${more.right ? " more-right" : ""}`}
-        >
-          <div className="flex gap-2 w-max mx-auto">
-            {DESTINATIONS.map((d, i) => (
-              <button
-                key={d.id}
-                type="button"
-                data-chip={i}
-                onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
-                onPointerLeave={hoverOut}
-                onClick={() => { hoverOut(); select(i); }}
-                className={`shrink-0 min-h-[40px] px-4 rounded-full border text-sm whitespace-nowrap transition-colors ${
-                  active === i
-                    ? "border-gold-400 text-gold-300 bg-gold-500/10"
-                    : "border-white/10 text-neutral-300 bg-white/[0.03] hover:border-gold-400/60 hover:text-gold-300"
-                }`}
-              >
-                {d.name}
-                {d.videos.length > 1 && <span className="ml-1.5 text-xs text-gold-400/80">×{d.videos.length}</span>}
-              </button>
-            ))}
+        {/* Places: one rounded track above the globe, like a segmented
+            control: arrows at its ends step to the previous/next place, and
+            a gold pill slides to the chosen one. Scrolls sideways when the
+            names don't fit. */}
+        <div className="globe-tabs mb-5">
+          <button
+            type="button"
+            className="globe-tabs-arrow"
+            onClick={() => select(active === null ? DESTINATIONS.length - 1 : Math.max(0, active - 1))}
+            disabled={active === 0}
+            aria-label="Previous place"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+          <div
+            ref={chipsRef}
+            className={`globe-chips flex-1 min-w-0 overflow-x-auto${more.left ? " more-left" : ""}${more.right ? " more-right" : ""}`}
+          >
+            <div className="relative flex w-max mx-auto">
+              <span
+                className="globe-tabs-pill"
+                style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.show ? 1 : 0 }}
+                aria-hidden="true"
+              />
+              {DESTINATIONS.map((d, i) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  data-chip={i}
+                  aria-pressed={active === i}
+                  onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
+                  onPointerLeave={hoverOut}
+                  onClick={() => { hoverOut(); select(i); }}
+                  className={`globe-tab${active === i ? " is-active" : ""}`}
+                >
+                  {d.name}
+                  {d.videos.length > 1 && <span className="globe-tab-count">×{d.videos.length}</span>}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-          {more.left && (
-            <button type="button" className="globe-chips-arrow is-left left-0 md:-left-3" onClick={() => scrollChips(-1)} aria-label="Show earlier places">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-          )}
-          {more.right && (
-            <button type="button" className="globe-chips-arrow is-right right-0 md:-right-3" onClick={() => scrollChips(1)} aria-label="Show more places">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
-          )}
+          <button
+            type="button"
+            className="globe-tabs-arrow"
+            onClick={() => select(active === null ? 0 : Math.min(DESTINATIONS.length - 1, active + 1))}
+            disabled={active === DESTINATIONS.length - 1}
+            aria-label="Next place"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
         </div>
 
         <div
@@ -740,6 +764,8 @@ export default function GlobeVideos() {
 //     double-tap zooms in or back out.
 //   • tap: play/pause. A vertical swipe at normal size still scrolls the page.
 const CLIP_ZOOM_MAX = 4;
+// How a let-go swipe glides into place: unhurried, easing gently to a stop.
+const GLIDE = "0.6s cubic-bezier(0.25, 0.8, 0.25, 1)";
 
 type Clip = { src?: string; poster?: string };
 
@@ -886,12 +912,25 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         className="absolute inset-0 flex"
         style={{
           transform: `translate3d(calc(${-clip * 100}% + ${drag}px), 0, 0)`,
-          transition: touching ? "none" : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+          transition: touching ? "none" : `transform ${GLIDE}`,
           willChange: "transform",
         }}
       >
-        {videos.map((v, k) => (
-          <div key={k} className="relative shrink-0 w-full h-full bg-black">
+        {videos.map((v, k) => {
+          // How far this clip is from the middle, in card widths: it fades
+          // and shrinks a little as it moves away, so a swipe feels soft.
+          const w = boxRef.current?.clientWidth || 1;
+          const m = Math.min(1, Math.abs(k - clip + drag / w));
+          return (
+          <div
+            key={k}
+            className="relative shrink-0 w-full h-full"
+            style={{
+              opacity: 1 - 0.8 * m,
+              transform: `scale(${1 - 0.08 * m})`,
+              transition: touching ? "none" : `opacity ${GLIDE}, transform ${GLIDE}`,
+            }}
+          >
             {k === clip ? (
               <ClipPlayer
                 key={clip}
@@ -912,7 +951,8 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               <img src={v.poster} alt="" draggable={false} className="absolute inset-0 w-full h-full object-contain" />
             ) : null}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

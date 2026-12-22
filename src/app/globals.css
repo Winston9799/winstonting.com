@@ -383,8 +383,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
 }
 .globe-chips::-webkit-scrollbar { display: none; }
-.globe-chips.more-left { --fade-l: 56px; }
-.globe-chips.more-right { --fade-r: 56px; }
+.globe-chips.more-left { --fade-l: 32px; }
+.globe-chips.more-right { --fade-r: 32px; }
 /* Globe zoom: + / − stacked in the stage's bottom-left corner. */
 .globe-zoom {
   position: absolute;
@@ -411,34 +411,63 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 .globe-zoom button:hover { background: rgba(246, 190, 57, 0.12); color: #f7d088; }
 .globe-zoom button:active { background: rgba(246, 190, 57, 0.22); }
 
-.globe-chips-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  width: 32px;
-  height: 32px;
-  margin-top: -16px;
+/* Place tabs: one rounded track (arrows inside at its ends), plain names,
+   and a gold pill that slides to the chosen place. */
+.globe-tabs {
+  /* As wide as the names need (full width once they overflow), centred. */
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 52px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.globe-tabs-arrow {
+  flex: none;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  color: #f6be39;
-  background: rgba(10, 11, 14, 0.85);
-  border: 1px solid rgba(246, 190, 57, 0.45);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
-  animation: chipsArrowNudge 1.6s ease-in-out 3;
+  color: #d8d2c2;
+  transition: color 0.2s, background 0.2s, opacity 0.2s;
 }
-.globe-chips-arrow.is-left { animation-name: chipsArrowNudgeLeft; }
-.globe-chips-arrow:hover { background: #f6be39; color: #0a0b0e; }
-@keyframes chipsArrowNudge {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(4px); }
+.globe-tabs-arrow:hover:not(:disabled) { color: #f6be39; background: rgba(255, 255, 255, 0.06); }
+.globe-tabs-arrow:disabled { opacity: 0.3; cursor: default; }
+.globe-tab {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+  color: #c9c4b5;
+  transition: color 0.35s;
 }
-@keyframes chipsArrowNudgeLeft {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(-4px); }
+.globe-tab:hover { color: #fff; }
+.globe-tab.is-active { color: #0a0b0e; font-weight: 600; }
+.globe-tab-count { margin-left: 5px; font-size: 12px; color: #f6be39; opacity: 0.85; transition: color 0.35s; }
+.globe-tab.is-active .globe-tab-count { color: #0a0b0e; opacity: 0.7; }
+.globe-tabs-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 42px;
+  border-radius: 999px;
+  background: #f6be39;
+  box-shadow: 0 4px 14px rgba(246, 190, 57, 0.25);
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), width 0.45s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s;
 }
 @media (prefers-reduced-motion: reduce) {
-  .globe-chips-arrow { animation: none; }
+  .globe-tabs-pill { transition: opacity 0.2s; }
 }
 
 /* Phone, landscape video: hint under the video to go full screen and turn the
