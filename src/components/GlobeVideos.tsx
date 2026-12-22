@@ -132,8 +132,6 @@ export default function GlobeVideos() {
   };
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
-  // Which way the current clip slid in after a swipe (for its entrance).
-  const [enter, setEnter] = useState<"" | "from-left" | "from-right">("");
   // Videos wait for the play button; pressing it plays with sound, and the
   // speaker button mutes. Once playing, the next video of the same place
   // follows on its own; a new place starts paused again.
@@ -659,22 +657,15 @@ export default function GlobeVideos() {
           >
             {dest && (
               <>
-                <ClipPlayer
-                  key={`${dest.id}-${clip}`}
-                  src={dest.videos[clip]?.src}
-                  poster={dest.videos[clip]?.poster}
-                  loop={dest.videos.length === 1}
+                <ClipCarousel
+                  key={dest.id}
+                  videos={dest.videos}
+                  clip={clip}
+                  setClip={setClip}
                   muted={muted}
                   playing={playing}
                   onPlaying={setPlaying}
-                  onEnded={() => { setEnter(""); setClip((c) => (c + 1) % dest.videos.length); }}
                   onShape={setRatio}
-                  enter={enter}
-                  onSwipe={dest.videos.length > 1 ? (dir) => {
-                    const n = dest.videos.length;
-                    setEnter(dir > 0 ? "from-right" : "from-left");
-                    setClip((c) => (c + dir + n) % n);
-                  } : undefined}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 {phone && ratio > 1 && !full && (
@@ -700,7 +691,7 @@ export default function GlobeVideos() {
                           key={n}
                           type="button"
                           aria-label={`Video ${n + 1}`}
-                          onClick={() => { setEnter(n > clip ? "from-right" : n < clip ? "from-left" : ""); setClip(n); }}
+                          onClick={() => setClip(n)}
                           className="w-7 h-7 grid place-items-center"
                         >
                           <span className={`block h-1.5 rounded-full transition-all ${n === clip ? "w-5 bg-gold-400" : "w-1.5 bg-white/50"}`} />
@@ -741,49 +732,59 @@ export default function GlobeVideos() {
   );
 }
 
-// Gestures on the video: tap plays/pauses; swipe sideways goes to the next or
-// previous clip (when there is more than one); pinch zooms 1-4x, and a zoomed
-// video is moved with one finger; double-tap zooms in or back out. A vertical
-// swipe at normal size still scrolls the page (touch-action: pan-y).
+// The clips of one place, side by side in a track. Gestures:
+//   • swipe sideways: the track follows the finger with the next clip coming
+//     in; let go past a fifth of the width (or flick) and it glides to it,
+//     else springs back. The first and last clip stretch at the ends.
+//   • pinch: zoom the playing clip 1-4x; drag to look around while zoomed;
+//     double-tap zooms in or back out.
+//   • tap: play/pause. A vertical swipe at normal size still scrolls the page.
 const CLIP_ZOOM_MAX = 4;
-const SWIPE_MIN = 60;
 
-function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onShape, onSwipe, enter }: {
-  src?: string; poster?: string; loop: boolean; muted: boolean;
-  playing: boolean; onPlaying: (playing: boolean) => void;
-  onEnded: () => void; onShape: (ratio: number) => void;
-  onSwipe?: (dir: 1 | -1) => void; enter: "" | "from-left" | "from-right";
+type Clip = { src?: string; poster?: string };
+
+function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape }: {
+  videos: Clip[]; clip: number; setClip: (n: number) => void; muted: boolean;
+  playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
 }) {
-  const [failed, setFailed] = useState(!src);
-  const ref = useRef<HTMLVideoElement>(null);
+  const n = videos.length;
   const boxRef = useRef<HTMLDivElement>(null);
-  // Zoom/pan of the video, and the live sideways drag while swiping.
-  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
   const [drag, setDrag] = useState(0);
-  const g = useRef({
-    pts: new Map<number, { x: number; y: number }>(),
-    start: { x: 0, y: 0, t: 0 }, moved: false, swiping: false,
-    pinch: null as null | { d: number; s: number; mx: number; my: number; x: number; y: number },
-    pan: null as null | { x: number; y: number; vx: number; vy: number },
-    lastTap: 0,
-  });
+  const [touching, setTouching] = useState(false);
+  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
   const viewRef = useRef(view);
   viewRef.current = view;
+  useEffect(() => { setView({ s: 1, x: 0, y: 0 }); }, [clip]);
+  const g = useRef({
+    pts: new Map<number, { x: number; y: number }>(),
+    start: { x: 0, y: 0 }, moved: false, swiping: false, captured: false,
+    pinch: null as null | { d: number; s: number; mx: number; my: number; x: number; y: number },
+    pan: null as null | { x: number; y: number; vx: number; vy: number },
+    last: { x: 0, t: 0 }, vel: 0, lastTap: 0,
+  });
 
   const clampView = (s: number, x: number, y: number) => {
-    const box = boxRef.current;
-    const w = box?.clientWidth ?? 0, h = box?.clientHeight ?? 0;
+    const w = boxRef.current?.clientWidth ?? 0, h = boxRef.current?.clientHeight ?? 0;
     const mx = ((s - 1) * w) / 2, my = ((s - 1) * h) / 2;
     return { s, x: Math.max(-mx, Math.min(mx, x)), y: Math.max(-my, Math.min(my, y)) };
+  };
+  // Capture only once a gesture has started, so taps still reach the buttons.
+  const capture = (e: React.PointerEvent) => {
+    if (g.current.captured) return;
+    g.current.captured = true;
+    for (const id of g.current.pts.keys()) {
+      try { (e.currentTarget as HTMLElement).setPointerCapture(id); } catch { /* already gone */ }
+    }
   };
 
   const down = (e: React.PointerEvent) => {
     const st = g.current;
     st.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    setTouching(true);
     if (st.pts.size === 1) {
-      st.start = { x: e.clientX, y: e.clientY, t: performance.now() };
-      st.moved = false; st.swiping = false;
+      st.start = { x: e.clientX, y: e.clientY };
+      st.last = { x: e.clientX, t: performance.now() };
+      st.vel = 0; st.moved = false; st.swiping = false; st.captured = false;
       const v = viewRef.current;
       st.pan = v.s > 1 ? { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y } : null;
     } else if (st.pts.size === 2) {
@@ -791,6 +792,7 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
       const v = viewRef.current;
       st.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: v.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, x: v.x, y: v.y };
       st.moved = true; st.swiping = false; setDrag(0);
+      capture(e);
     }
   };
   const move = (e: React.PointerEvent) => {
@@ -806,13 +808,20 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
       return;
     }
     const dx = e.clientX - st.start.x, dy = e.clientY - st.start.y;
-    if (Math.hypot(dx, dy) > 8) st.moved = true;
+    if (!st.moved && Math.hypot(dx, dy) > 8) st.moved = true;
+    const now = performance.now();
+    if (now > st.last.t) {
+      st.vel = 0.7 * ((e.clientX - st.last.x) / (now - st.last.t)) + 0.3 * st.vel;
+      st.last = { x: e.clientX, t: now };
+    }
     if (st.pan) {
+      if (st.moved) capture(e);
       setView(clampView(viewRef.current.s, st.pan.vx + (e.clientX - st.pan.x), st.pan.vy + (e.clientY - st.pan.y)));
-    } else if (st.swiping || (st.moved && Math.abs(dx) > Math.abs(dy) * 1.2)) {
-      st.swiping = true;
-      // Follow the finger; with only one clip, resist so it springs back.
-      setDrag(onSwipe ? dx : dx * 0.25);
+    } else if (st.swiping || (st.moved && Math.abs(dx) > Math.abs(dy))) {
+      if (!st.swiping) { st.swiping = true; capture(e); }
+      // Past the first or last clip the track stretches instead of moving.
+      const edge = (clip === 0 && dx > 0) || (clip === n - 1 && dx < 0);
+      setDrag(edge ? dx * 0.3 : dx);
     }
   };
   const up = (e: React.PointerEvent) => {
@@ -822,40 +831,101 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
     if (st.pinch) {
       if (st.pts.size < 2) st.pinch = null;
       if (st.pts.size === 1) {
-        // Carry on moving the zoomed video with the finger that stayed.
         const [rest] = [...st.pts.values()];
         const v = viewRef.current;
         st.pan = v.s > 1 ? { x: rest.x, y: rest.y, vx: v.x, vy: v.y } : null;
       }
       if (viewRef.current.s < 1.05) setView({ s: 1, x: 0, y: 0 });
+      if (!st.pts.size) setTouching(false);
       return;
     }
     if (st.pts.size) return;
-    const dx = e.clientX - st.start.x;
+    setTouching(false);
     if (st.swiping) {
+      const dx = e.clientX - st.start.x;
+      const w = boxRef.current?.clientWidth ?? 300;
+      const dir = dx < 0 ? 1 : -1;
+      const far = Math.abs(dx) > w * 0.2;
+      const flick = Math.abs(st.vel) > 0.45 && Math.sign(st.vel) === Math.sign(dx) && Math.abs(dx) > 24;
+      const to = clip + dir;
       setDrag(0);
-      if (onSwipe && Math.abs(dx) > SWIPE_MIN) onSwipe(dx < 0 ? 1 : -1);
+      if ((far || flick) && to >= 0 && to < n) setClip(to);
       return;
     }
-    if (!st.moved && e.type === "pointerup") {
-      const now = performance.now();
-      if (now - st.lastTap < 300) {
-        // Double tap: zoom in where tapped, or back out.
-        st.lastTap = 0;
-        const box = boxRef.current?.getBoundingClientRect();
-        if (viewRef.current.s > 1 || !box) setView({ s: 1, x: 0, y: 0 });
-        else {
-          const s = 2.5;
-          const ox = e.clientX - (box.left + box.width / 2), oy = e.clientY - (box.top + box.height / 2);
-          setView(clampView(s, -ox * (s - 1), -oy * (s - 1)));
-        }
-        onPlaying(!playing); // put back what the first tap toggled
-        return;
+    if (st.moved || e.type !== "pointerup") return;
+    // A tap on a button (play, sound…) is that button's.
+    if ((e.target as HTMLElement).closest("button")) return;
+    const now = performance.now();
+    if (now - st.lastTap < 300) {
+      st.lastTap = 0;
+      const box = boxRef.current?.getBoundingClientRect();
+      if (viewRef.current.s > 1 || !box) setView({ s: 1, x: 0, y: 0 });
+      else {
+        const s = 2.5;
+        const ox = e.clientX - (box.left + box.width / 2), oy = e.clientY - (box.top + box.height / 2);
+        setView(clampView(s, -ox * (s - 1), -oy * (s - 1)));
       }
-      st.lastTap = now;
-      onPlaying(!playing);
+      onPlaying(!playing); // put back what the first tap toggled
+      return;
     }
+    st.lastTap = now;
+    onPlaying(!playing);
   };
+
+  return (
+    <div
+      ref={boxRef}
+      className="absolute inset-0 overflow-hidden cursor-pointer select-none"
+      style={{ touchAction: view.s > 1 ? "none" : "pan-y" }}
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+    >
+      <div
+        className="absolute inset-0 flex"
+        style={{
+          transform: `translate3d(calc(${-clip * 100}% + ${drag}px), 0, 0)`,
+          transition: touching ? "none" : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+          willChange: "transform",
+        }}
+      >
+        {videos.map((v, k) => (
+          <div key={k} className="relative shrink-0 w-full h-full bg-black">
+            {k === clip ? (
+              <ClipPlayer
+                key={clip}
+                src={v.src}
+                poster={v.poster}
+                loop={n === 1}
+                muted={muted}
+                playing={playing}
+                onPlaying={onPlaying}
+                onEnded={() => setClip((clip + 1) % n)}
+                onShape={onShape}
+                view={view}
+                smooth={!touching}
+              />
+            ) : v.poster ? (
+              // Neighbours show their poster, already loaded, while swiping.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={v.poster} alt="" draggable={false} className="absolute inset-0 w-full h-full object-contain" />
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onShape, view, smooth }: {
+  src?: string; poster?: string; loop: boolean; muted: boolean;
+  playing: boolean; onPlaying: (playing: boolean) => void;
+  onEnded: () => void; onShape: (ratio: number) => void;
+  view: { s: number; x: number; y: number }; smooth: boolean;
+}) {
+  const [failed, setFailed] = useState(!src);
+  const ref = useRef<HTMLVideoElement>(null);
   // Set .muted directly: React doesn't reliably keep the attribute in sync.
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
@@ -880,21 +950,12 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
   }
   return (
     <>
-      <div
-        ref={boxRef}
-        className={`clip-box absolute inset-0 overflow-hidden ${enter ? `clip-enter-${enter}` : ""}`}
-        style={{ touchAction: view.s > 1 ? "none" : "pan-y" }}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      >
       <video
         ref={ref}
-        className="absolute inset-0 w-full h-full object-contain cursor-pointer select-none"
+        className="absolute inset-0 w-full h-full object-contain"
         style={{
-          transform: `translate(${view.x + drag}px, ${view.y}px) scale(${view.s})`,
-          transition: g.current.pts.size ? "none" : "transform 0.25s ease",
+          transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`,
+          transition: smooth ? "transform 0.25s ease" : "none",
         }}
         src={src}
         poster={poster}
@@ -912,7 +973,6 @@ function ClipPlayer({ src, poster, loop, muted, playing, onPlaying, onEnded, onS
         }}
         onError={() => { setFailed(true); onShape(16 / 10); }}
       />
-      </div>
       {!playing && (
         <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
           {/* The triangle's own shape already sits optically centred in its box. */}

@@ -475,12 +475,3 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 @media (prefers-reduced-motion: reduce) {
   .globe-rotate-icon { animation: none; }
 }
-
-/* A clip that arrives by swipe (or the dots) slides in from that side. */
-.clip-enter-from-right video { animation: clipFromRight 0.35s ease-out; }
-.clip-enter-from-left video { animation: clipFromLeft 0.35s ease-out; }
-@keyframes clipFromRight { from { transform: translateX(40%); opacity: 0; } }
-@keyframes clipFromLeft { from { transform: translateX(-40%); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .clip-enter-from-right video, .clip-enter-from-left video { animation: none; }
-}
