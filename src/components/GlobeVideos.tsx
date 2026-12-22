@@ -109,6 +109,27 @@ export default function GlobeVideos() {
     hoverTimer.current = window.setTimeout(() => select(i), 220);
   };
   const hoverOut = () => window.clearTimeout(hoverTimer.current);
+  // Close-together places have overlapping tap areas, so a tap or hover on
+  // the globe goes to the place actually under the finger or pointer: a
+  // name label it lands on, else the nearest dot.
+  const placeAt = (x: number, y: number, fallback: number) => {
+    let best = fallback, bestD = Infinity;
+    hotRefs.current.forEach((el, i) => {
+      if (!el || el.style.opacity === "0") return;
+      const label = el.lastElementChild as HTMLElement | null;
+      if (label && label.dataset.side !== "none") {
+        const r = label.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { best = i; bestD = -1; return; }
+      }
+      if (bestD < 0) return;
+      const dot = el.firstElementChild as HTMLElement | null;
+      if (!dot) return;
+      const r = dot.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  };
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
   // Videos wait for the play button; pressing it plays with sound, and the
@@ -555,12 +576,12 @@ export default function GlobeVideos() {
         </div>
 
         {/* Places: one row above the globe; scrolls sideways when it doesn't fit. */}
-        <div className="relative mb-5 -mx-6 md:mx-0">
+        <div className="relative mb-5">
         <div
           ref={chipsRef}
           className={`globe-chips overflow-x-auto${more.left ? " more-left" : ""}${more.right ? " more-right" : ""}`}
         >
-          <div className="flex gap-2 w-max mx-auto px-6 md:px-0">
+          <div className="flex gap-2 w-max mx-auto">
             {DESTINATIONS.map((d, i) => (
               <button
                 key={d.id}
@@ -582,12 +603,12 @@ export default function GlobeVideos() {
           </div>
         </div>
           {more.left && (
-            <button type="button" className="globe-chips-arrow is-left left-1 md:-left-3" onClick={() => scrollChips(-1)} aria-label="Show earlier places">
+            <button type="button" className="globe-chips-arrow is-left left-0 md:-left-3" onClick={() => scrollChips(-1)} aria-label="Show earlier places">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           )}
           {more.right && (
-            <button type="button" className="globe-chips-arrow is-right right-1 md:-right-3" onClick={() => scrollChips(1)} aria-label="Show more places">
+            <button type="button" className="globe-chips-arrow is-right right-0 md:-right-3" onClick={() => scrollChips(1)} aria-label="Show more places">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           )}
@@ -595,7 +616,7 @@ export default function GlobeVideos() {
 
         <div
           ref={stageRef}
-          className="globe-stage relative h-[560px] md:h-[640px] rounded-3xl overflow-hidden border border-white/10 bg-[radial-gradient(ellipse_at_50%_55%,#17171b_0%,#0a0b0e_70%)]"
+          className="globe-stage relative h-[clamp(560px,72svh,760px)] md:h-[640px] rounded-3xl overflow-hidden border border-white/10 bg-[radial-gradient(ellipse_at_50%_55%,#17171b_0%,#0a0b0e_70%)]"
           onPointerEnter={(e) => e.pointerType === "mouse" && (pointerInside.current = true)}
           onPointerLeave={() => (pointerInside.current = false)}
         >
@@ -618,9 +639,9 @@ export default function GlobeVideos() {
               aria-label={d.name}
               aria-pressed={active === i}
               className={`globe-hot${active === i ? " is-active" : ""}`}
-              onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
+              onPointerMove={(e) => pointedAt(e) && hoverAt(placeAt(e.clientX, e.clientY, i))}
               onPointerLeave={hoverOut}
-              onClick={() => { hoverOut(); select(i); }}
+              onClick={(e) => { hoverOut(); select(e.detail ? placeAt(e.clientX, e.clientY, i) : i); }}
             >
               <span className="globe-hot-dot" />
               <span className="globe-hot-line" aria-hidden="true" />
