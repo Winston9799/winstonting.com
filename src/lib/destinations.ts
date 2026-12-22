@@ -13,7 +13,8 @@
 //      them in order and shows buttons to switch between them.
 //   4. Optional: keywords — other words people might type in the site search
 //      to find it (cities, landmarks, other spellings). Every video is in the
-//      search automatically.
+//      search automatically. A video can carry its own keywords too (a town or
+//      landmark only that clip shows), so a search finds just that clip.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type DestinationVideo = {
@@ -22,6 +23,8 @@ export type DestinationVideo = {
   poster?: string;
   /** Short caption for this clip, e.g. "Gamla Stan at dusk". */
   caption?: string;
+  /** Search words for this clip only (the place's keywords cover all its clips). */
+  keywords?: string[];
 };
 
 export type Destination = {
@@ -75,11 +78,35 @@ export const DESTINATIONS: Destination[] = [
   {
     id: "italy",
     name: "Italy",
-    lat: 42.5,
-    lng: 12.5,
-    keywords: ["Venezia", "Italia", "gondola", "Europe"],
+    // Northern Italy, among its films (Venice, Cinque Terre, Pisa), and clear
+    // of Vatican City in Rome.
+    lat: 44.3,
+    lng: 11.0,
+    keywords: ["Italia", "Europe"],
     videos: [
-      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venice" },
+      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venice", keywords: ["Venezia", "gondola"] },
+      {
+        src: "/videos/italy/2.mp4",
+        poster: "/videos/italy/2.jpg",
+        caption: "Cinque Terre",
+        keywords: ["Manarola", "Vernazza", "Riomaggiore", "Liguria"],
+      },
+      {
+        src: "/videos/italy/3.mp4",
+        poster: "/videos/italy/3.jpg",
+        caption: "Leaning Tower and Cathedral, Pisa",
+        keywords: ["Tuscany", "Toscana", "Piazza dei Miracoli"],
+      },
+    ],
+  },
+  {
+    id: "vatican",
+    name: "Vatican City",
+    lat: 41.9022,
+    lng: 12.4539,
+    keywords: ["Vatican", "St. Peter's Basilica", "Saint Peter", "Rome", "Roma", "Swiss Guard", "Europe"],
+    videos: [
+      { src: "/videos/vatican/1.mp4", poster: "/videos/vatican/1.jpg", caption: "St. Peter's Basilica" },
     ],
   },
   {
@@ -87,9 +114,14 @@ export const DESTINATIONS: Destination[] = [
     name: "Switzerland",
     lat: 46.8,
     lng: 8.23,
-    keywords: ["Swiss", "Alps", "Interlaken", "Lake Brienz", "Europe"],
+    keywords: ["Swiss", "Alps", "Europe"],
     videos: [
-      { src: "/videos/switzerland/1.mp4", poster: "/videos/switzerland/1.jpg", caption: "Iseltwald" },
+      {
+        src: "/videos/switzerland/1.mp4",
+        poster: "/videos/switzerland/1.jpg",
+        caption: "Iseltwald",
+        keywords: ["Interlaken", "Lake Brienz"],
+      },
       { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", caption: "Matterhorn, Zermatt" },
     ],
   },
@@ -98,9 +130,9 @@ export const DESTINATIONS: Destination[] = [
     name: "France",
     lat: 46.6,
     lng: 2.4,
-    keywords: ["Paris", "Normandy", "Europe"],
+    keywords: ["Europe"],
     videos: [
-      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel" },
+      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel", keywords: ["Normandy"] },
       { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", caption: "Eiffel Tower by day, Paris" },
       { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", caption: "Eiffel Tower by night, Paris" },
     ],
