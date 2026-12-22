@@ -83,7 +83,9 @@ const HOME = homeView();
 
 // Where a label may sit, tried in order: level with its dot, then nudged up or
 // down (px) when places are close together.
-const LABEL_NUDGES = [0, -28, 28, -56, 56, -84, 84];
+const LABEL_SPOTS = [0, -28, 28, -56, 56, -84, 84].flatMap((dy) =>
+  (["right", "left"] as const).map((side) => ({ side, dy })),
+);
 
 // Pointing selects a place, but only when the mouse itself moved onto it:
 // a hotspot gliding under a still cursor (the globe turning, the page
@@ -96,6 +98,17 @@ export default function GlobeVideos() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hotRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Where each label sat last frame; it stays there while that spot is free,
+  // so labels don't hop about as the globe sways.
+  const spots = useRef<({ side: "right" | "left"; dy: number } | null)[]>([]);
+  // Hovering selects only after the mouse rests on a place for a moment, so
+  // sweeping across close-together places doesn't flick between them.
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const hoverAt = (i: number) => {
+    window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => select(i), 220);
+  };
+  const hoverOut = () => window.clearTimeout(hoverTimer.current);
   const [active, setActive] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
   // Videos wait for the play button; pressing it plays with sound, and the
@@ -412,7 +425,9 @@ export default function GlobeVideos() {
           return { x: cx + p.x * R, y: cy - p.y * R, z: p.z };
         });
         const order = DESTINATIONS.map((d, i) => ({ i, p: project(d.lat, d.lng, v.phi, v.theta) }))
-          .sort((a, b) => (a.i === activeRef.current ? -1 : b.i === activeRef.current ? 1 : b.p.z - a.p.z));
+          // Fixed order (active first, then list order) so who gets the best
+          // spot doesn't change from frame to frame.
+          .sort((a, b) => (a.i === activeRef.current ? -1 : b.i === activeRef.current ? 1 : a.i - b.i));
         for (const { i, p } of order) {
           const el = hotRefs.current[i];
           if (!el) continue;
@@ -431,17 +446,18 @@ export default function GlobeVideos() {
             !pts.some((o, j) => j !== i && o.z > 0.12 && o.x + 8 > r[0] && o.x - 8 < r[2] && o.y + 8 > r[1] && o.y - 8 < r[3]);
           let spot: { side: "right" | "left"; dy: number; gap: number } | null = null;
           if (shown) {
-            for (const dy of LABEL_NUDGES) {
+            const prev = spots.current[i];
+            const tries = LABEL_SPOTS.slice();
+            if (prev) tries.unshift(prev);
+            for (const { side, dy } of tries) {
               const gap = dy ? 26 : 14;
-              for (const side of ["right", "left"] as const) {
-                const r: [number, number, number, number] = side === "right"
-                  ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
-                  : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
-                if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
-              }
-              if (spot) break;
+              const r: [number, number, number, number] = side === "right"
+                ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
+                : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
+              if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
             }
           }
+          spots.current[i] = spot && { side: spot.side, dy: spot.dy };
           if (!spot) { label.dataset.side = "none"; line.style.opacity = "0"; continue; }
           label.dataset.side = spot.side;
           const dx = spot.side === "right" ? spot.gap : -spot.gap;
@@ -543,8 +559,9 @@ export default function GlobeVideos() {
                 key={d.id}
                 type="button"
                 data-chip={i}
-                onPointerMove={(e) => pointedAt(e) && select(i)}
-                onClick={() => select(i)}
+                onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
+                onPointerLeave={hoverOut}
+                onClick={() => { hoverOut(); select(i); }}
                 className={`shrink-0 min-h-[40px] px-4 rounded-full border text-sm whitespace-nowrap transition-colors ${
                   active === i
                     ? "border-gold-400 text-gold-300 bg-gold-500/10"
@@ -594,8 +611,9 @@ export default function GlobeVideos() {
               aria-label={d.name}
               aria-pressed={active === i}
               className={`globe-hot${active === i ? " is-active" : ""}`}
-              onPointerMove={(e) => pointedAt(e) && select(i)}
-              onClick={() => select(i)}
+              onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
+              onPointerLeave={hoverOut}
+              onClick={() => { hoverOut(); select(i); }}
             >
               <span className="globe-hot-dot" />
               <span className="globe-hot-line" aria-hidden="true" />
