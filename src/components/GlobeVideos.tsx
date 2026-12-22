@@ -138,6 +138,18 @@ export default function GlobeVideos() {
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   useEffect(() => { playingRef.current = playing; }, [playing]);
+  // Scrolled on to another section: pause, so the sound doesn't follow. The
+  // card stays open at the same spot, ready to play again.
+  const isFull = useRef(false); // full screen covers the page: never pause there
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!playing || !stage) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio < 0.35 && !isFull.current) setPlaying(false);
+    }, { threshold: [0, 0.35] });
+    io.observe(stage);
+    return () => io.disconnect();
+  }, [playing]);
   const [muted, setMuted] = useState(false);
   // The card takes each video's own shape (width ÷ height), read from the
   // video file itself, so nothing is cropped: wide for landscape, tall for
@@ -306,6 +318,7 @@ export default function GlobeVideos() {
   // (leaving the browser's full screen can jump the page to the top).
   useEffect(() => {
     if (!full) return;
+    isFull.current = true;
     const y = window.scrollY;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -315,6 +328,8 @@ export default function GlobeVideos() {
       restore();
       requestAnimationFrame(restore);
       setTimeout(restore, 250);
+      // Only now does scrolling away count again (see the pause above).
+      setTimeout(() => { isFull.current = !!document.querySelector(".globe-card.is-full"); }, 400);
     };
   }, [full]);
 
@@ -854,6 +869,20 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
   }, [clip]);
   const moving = swiping || settledClip !== clip;
   useEffect(() => { onMoving(moving); }, [moving, onMoving]);
+  // iPhones allow sound only on a video the visitor started, one by one. So
+  // the tap that plays one clip also (re)loads the others, which counts as
+  // starting them: swiping on then keeps playing. The browser may fetch the
+  // start of those clips at this point, never the whole files.
+  const unlocked = useRef(new WeakSet<HTMLVideoElement>());
+  const toggle = (play: boolean) => {
+    if (play) {
+      trackRef.current?.querySelectorAll("video").forEach((v, k) => {
+        if (k !== clip && !unlocked.current.has(v)) v.load();
+        unlocked.current.add(v);
+      });
+    }
+    onPlaying(play);
+  };
   const g = useRef({
     pts: new Map<number, { x: number; y: number }>(),
     start: { x: 0, y: 0 }, moved: false, swiping: false, captured: false,
@@ -973,11 +1002,11 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         const ox = e.clientX - (box.left + box.width / 2), oy = e.clientY - (box.top + box.height / 2);
         setView(clampView(s, -ox * (s - 1), -oy * (s - 1)));
       }
-      onPlaying(!playing); // put back what the first tap toggled
+      toggle(!playing); // put back what the first tap toggled
       return;
     }
     st.lastTap = now;
-    onPlaying(!playing);
+    toggle(!playing);
   };
 
   return (
@@ -997,12 +1026,13 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               src={v.src}
               poster={v.poster}
               active={k === clip}
-              // The clip being left keeps its video until it is out of sight.
-              live={k === clip || k === settledClip}
+              // The clip being left keeps its picture until it is out of sight.
+              shown={k === clip || k === settledClip}
               loop={n === 1}
               muted={muted}
               playing={playing}
               onPlaying={onPlaying}
+              onPlayTap={() => toggle(true)}
               onEnded={() => setClip((clip + 1) % n)}
               onShape={onShape}
               view={k === clip ? view : UNZOOMED}
@@ -1019,10 +1049,10 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, live, loop, muted, playing, onPlaying, onEnded, onShape, view, smooth }: {
-  src?: string; poster?: string; active: boolean; live: boolean; loop: boolean; muted: boolean;
+function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlaying, onPlayTap, onEnded, onShape, view, smooth }: {
+  src?: string; poster?: string; active: boolean; shown: boolean; loop: boolean; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
-  onEnded: () => void; onShape: (ratio: number) => void;
+  onPlayTap: () => void; onEnded: () => void; onShape: (ratio: number) => void;
   view: { s: number; x: number; y: number }; smooth: boolean;
 }) {
   const [failed, setFailed] = useState(!src);
@@ -1033,7 +1063,7 @@ function ClipPlayer({ src, poster, active, live, loop, muted, playing, onPlaying
   // Set .muted directly: React doesn't reliably keep the attribute in sync.
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
-  }, [muted, live]);
+  }, [muted]);
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -1044,11 +1074,15 @@ function ClipPlayer({ src, poster, active, live, loop, muted, playing, onPlaying
     v.play().catch(() => { if (current) onPlaying(false); });
     return () => { current = false; };
   }, [run, onPlaying]);
-  // The video is removed once out of sight: the cover takes over again.
+  // Once out of sight, rewind and put the cover back for the next visit.
   useEffect(() => {
-    if (!live) return;
-    return () => setStarted(false);
-  }, [live]);
+    if (!shown) return;
+    const v = ref.current;
+    return () => {
+      setStarted(false);
+      if (v && v.currentTime > 0) v.currentTime = 0;
+    };
+  }, [shown]);
   useEffect(() => {
     if (active && shape) onShape(shape);
   }, [active, shape, onShape]);
@@ -1068,27 +1102,25 @@ function ClipPlayer({ src, poster, active, live, loop, muted, playing, onPlaying
           transition: smooth ? "transform 0.25s ease" : "none",
         }}
       >
-        {live && (
-          <video
-            ref={ref}
-            className="absolute inset-0 w-full h-full object-contain"
-            src={src}
-            muted={muted}
-            loop={loop}
-            playsInline
-            preload="metadata"
-            // Reaching the end also fires "pause"; that is not the visitor pausing.
-            onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
-            onPlay={() => active && onPlaying(true)}
-            onTimeUpdate={(e) => !started && e.currentTarget.currentTime > 0 && setStarted(true)}
-            onEnded={() => active && onEnded()}
-            onLoadedMetadata={(e) => {
-              const { videoWidth: w, videoHeight: h } = e.currentTarget;
-              if (w && h) setShape(w / h);
-            }}
-            onError={() => { setFailed(true); if (active) onShape(16 / 10); }}
-          />
-        )}
+        <video
+          ref={ref}
+          className="absolute inset-0 w-full h-full object-contain"
+          src={src}
+          muted={muted}
+          loop={loop}
+          playsInline
+          preload={active ? "metadata" : "none"}
+          // Reaching the end also fires "pause"; that is not the visitor pausing.
+          onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
+          onPlay={() => active && onPlaying(true)}
+          onTimeUpdate={(e) => run && !started && e.currentTarget.currentTime > 0 && setStarted(true)}
+          onEnded={() => active && onEnded()}
+          onLoadedMetadata={(e) => {
+            const { videoWidth: w, videoHeight: h } = e.currentTarget;
+            if (w && h) setShape(w / h);
+          }}
+          onError={() => { setFailed(true); if (active) onShape(16 / 10); }}
+        />
         {poster && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -1103,7 +1135,7 @@ function ClipPlayer({ src, poster, active, live, loop, muted, playing, onPlaying
       </div>
       {run && !started && <span className="globe-loading" aria-hidden="true" />}
       {!playing && (
-        <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
+        <button type="button" className="globe-play" onClick={onPlayTap} aria-label="Play video">
           {/* The triangle's own shape already sits optically centred in its box. */}
           <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
             <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
