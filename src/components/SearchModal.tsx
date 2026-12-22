@@ -3,7 +3,8 @@
 // and closed by SiteHeader. Two kinds of result:
 //   • Pages, from SEARCH_INDEX (src/lib/searchIndex.ts)
 //   • Videos, one per clip in DESTINATIONS (src/lib/destinations.ts), matched
-//     on the place's name, subtitle, keywords and the clip's caption. Picking
+//     on the place's name, subtitle and keywords, plus the clip's own caption
+//     and keywords. Picking
 //     one turns the homepage globe to the place and plays the clip.
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
@@ -31,7 +32,7 @@ const VIDEOS: VideoResult[] = DESTINATIONS.flatMap((d) =>
     title: v.caption || d.name,
     place: [d.name, d.subtitle].filter(Boolean).join(" · "),
     poster: v.poster,
-    terms: [d.name, d.subtitle ?? "", v.caption ?? "", ...(d.keywords ?? [])],
+    terms: [d.name, d.subtitle ?? "", v.caption ?? "", ...(d.keywords ?? []), ...(v.keywords ?? [])],
   })),
 );
 

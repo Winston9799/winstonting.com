@@ -117,7 +117,7 @@ export default function HomeClient() {
               },
               {
                 title: "Travel Films",
-                desc: "Short films from France, Switzerland, Italy, Sweden and Istanbul. Pick a place on the globe and press play.",
+                desc: "Short films from places around the world. Pick a place on the globe and press play.",
                 href: "#globe-videos",
                 cta: "Watch now",
                 noMobileGold: true,
