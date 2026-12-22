@@ -61,7 +61,7 @@ export default function HomeClient() {
       <GlobeVideos />
 
       {/* ── ABOUT ─────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 py-20 bg-midnight" id="about">
+      <section className="relative z-10 pt-12 md:pt-16 pb-20 bg-midnight" id="about">
         <div className="max-w-3xl mx-auto px-6 md:px-10">
           {/* Two lines on phones ("About" / the name), one line from tablet up. */}
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
