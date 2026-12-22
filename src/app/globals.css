@@ -495,6 +495,13 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   border: 1px solid rgba(246, 190, 57, 0.4);
 }
 .globe-rotate-hint:active { background: rgba(246, 190, 57, 0.2); }
+/* Both rotate hints show for 3s, then fade away (each new clip shows them again). */
+.globe-rotate-hint { animation: hintAway 0.4s ease 3s forwards; }
+@keyframes hintAway { to { opacity: 0; visibility: hidden; } }
+.globe-rotate-hint.is-note { pointer-events: none; background: rgba(0, 0, 0, 0.55); }
+@media (orientation: landscape) {
+  .globe-rotate-hint.is-note { display: none; }
+}
 .globe-rotate-icon { color: #f6be39; flex-shrink: 0; animation: rotatePhone 2.4s ease-in-out infinite; }
 @keyframes rotatePhone {
   0%, 30% { transform: rotate(0deg); }
