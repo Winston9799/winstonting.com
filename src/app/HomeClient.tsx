@@ -61,10 +61,14 @@ export default function HomeClient() {
       <GlobeVideos />
 
       {/* ── ABOUT ─────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 py-20 bg-midnight" id="about">
+      <section className="relative z-10 pt-12 md:pt-16 pb-20 bg-midnight" id="about">
         <div className="max-w-3xl mx-auto px-6 md:px-10">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            About Winston&rsquo;s Adventure
+          {/* Two lines on phones ("About" / the name), one line from tablet up. */}
+          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
+            <span className="block md:inline text-white">About </span>
+            <span className="bg-[linear-gradient(120deg,#f3e7c4_0%,#f6be39_55%,#d4a017_100%)] bg-clip-text text-transparent">
+              Winston&rsquo;s Adventure
+            </span>
           </h2>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
