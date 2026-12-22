@@ -142,8 +142,10 @@ export default function GlobeVideos() {
   // The card takes each video's own shape (width ÷ height), read from the
   // video file itself, so nothing is cropped: wide for landscape, tall for
   // vertical phone videos.
-  const [moving, setMoving] = useState(false);
   const [ratio, setRatio] = useState(16 / 10);
+  // True while the clips are being swiped or are gliding into place
+  // (reported by ClipCarousel); the rotate hints wait until it's false.
+  const [moving, setMoving] = useState(false);
   // Full screen: the card grows to fill the screen (the same <video>, so it
   // keeps playing); the shrink button returns it to the card, still playing. Uses the browser's real full screen where it exists;
   // on iPhone, which only allows that for bare videos, it fills the window.
@@ -178,7 +180,6 @@ export default function GlobeVideos() {
     const d = DESTINATIONS[i];
     const stage = stageRef.current;
     const w = stage?.clientWidth ?? 1000;
-    const h = stage?.clientHeight ?? 600;
     const wide = w >= 768;
     const [phi, theta] = anglesFor(d.lat, d.lng);
     const scale = wide ? 2.1 : 1.9;
@@ -686,12 +687,12 @@ export default function GlobeVideos() {
                   key={dest.id}
                   videos={dest.videos}
                   clip={clip}
-                  onMoving={setMoving}
                   setClip={setClip}
                   muted={muted}
                   playing={playing}
                   onPlaying={setPlaying}
                   onShape={setRatio}
+                  onMoving={setMoving}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 {phone && ratio > 1 && !full && !moving && (
@@ -776,6 +777,8 @@ export default function GlobeVideos() {
 const CLIP_ZOOM_MAX = 4;
 // How a let-go swipe glides into place: unhurried, easing gently to a stop.
 const GLIDE = "0.6s cubic-bezier(0.25, 0.8, 0.25, 1)";
+// A little longer than GLIDE: when a clip counts as settled.
+const SETTLE_MS = 650;
 
 type Clip = { src?: string; poster?: string };
 
@@ -800,16 +803,17 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
   const settle = () => {
     setMoving(true);
     clearTimeout(settleTimer.current);
-    settleTimer.current = setTimeout(() => setMoving(false), 650);
+    settleTimer.current = setTimeout(() => setMoving(false), SETTLE_MS);
   };
   const dragged = useRef(false);
   useEffect(() => {
     if (drag !== 0) { dragged.current = true; clearTimeout(settleTimer.current); setMoving(true); }
     else if (dragged.current) { dragged.current = false; settle(); }
   }, [drag]);
-  const firstClip = useRef(true);
+  const shownClip = useRef(clip);
   useEffect(() => {
-    if (firstClip.current) { firstClip.current = false; return; }
+    if (shownClip.current === clip) return;
+    shownClip.current = clip;
     settle();
   }, [clip]);
   useEffect(() => () => clearTimeout(settleTimer.current), []);
