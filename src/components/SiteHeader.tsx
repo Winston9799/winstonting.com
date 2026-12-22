@@ -9,6 +9,7 @@
 import { useState, useRef, useEffect } from "react";
 import { NAV, NavItem } from "@/lib/nav";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 
 // The search box's code (and its index) loads only the first time it opens.
 const SearchModal = dynamic(() => import("./SearchModal"), { ssr: false });
@@ -139,9 +140,9 @@ export default function SiteHeader() {
 
           {/* Brand & primary nav */}
           <div className="flex items-center space-x-12">
-            <a href="/" className="text-xl font-semibold tracking-wider text-white hover:text-gold-400 transition-colors">
+            <Link href="/" className="text-xl font-semibold tracking-wider text-white hover:text-gold-400 transition-colors">
               {SITE_NAME}
-            </a>
+            </Link>
 
             <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-neutral-300">
               {NAV.map((item) => (

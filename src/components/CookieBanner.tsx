@@ -11,6 +11,9 @@ export default function CookieBanner() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
+    // The saved choice lives in the browser, so it can only be read after the
+    // first render (the server can't know it).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!readConsent()) setOpen(true);
     const reopen = () => setOpen(true);
     window.addEventListener(CONSENT_OPEN_EVENT, reopen);

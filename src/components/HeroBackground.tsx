@@ -59,7 +59,6 @@ export default function HeroBackground() {
   const tone = "filter brightness-[0.92] contrast-[1.05]";
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       {/* React moves these into <head>: each screen size preloads only its own still. */}
       <link rel="preload" as="image" href={HERO_POSTER_MOBILE} media="(max-width: 767px)" fetchPriority="high" />
       <link rel="preload" as="image" href={HERO_POSTER} media="(min-width: 768px)" fetchPriority="high" />

@@ -143,6 +143,9 @@ export default function GlobeVideos() {
   // video file itself, so nothing is cropped: wide for landscape, tall for
   // vertical phone videos.
   const [ratio, setRatio] = useState(16 / 10);
+  // True while the clips are being swiped or are gliding into place
+  // (reported by ClipCarousel); the rotate hints wait until it's false.
+  const [moving, setMoving] = useState(false);
   // Full screen: the card grows to fill the screen (the same <video>, so it
   // keeps playing); the shrink button returns it to the card, still playing. Uses the browser's real full screen where it exists;
   // on iPhone, which only allows that for bare videos, it fills the window.
@@ -177,7 +180,6 @@ export default function GlobeVideos() {
     const d = DESTINATIONS[i];
     const stage = stageRef.current;
     const w = stage?.clientWidth ?? 1000;
-    const h = stage?.clientHeight ?? 600;
     const wide = w >= 768;
     const [phi, theta] = anglesFor(d.lat, d.lng);
     const scale = wide ? 2.1 : 1.9;
@@ -201,7 +203,7 @@ export default function GlobeVideos() {
     setClip(0);
     setPlaying(false);
     aim(i);
-  }, [aim]);
+  }, [aim, setClip, setPlaying]);
 
   // Sideways-scrolling place row: which ends have more tags hidden past them
   // (fades that side), and a one-time nudge the first time
@@ -327,7 +329,7 @@ export default function GlobeVideos() {
     setActive(null);
     setPlaying(false);
     target.current = { ...HOME, phi: nearestAngle(view.current.phi, base.current) };
-  }, []);
+  }, [setPlaying]);
 
   // Build the globe only when its section is about to scroll into view: the
   // WebGL set-up is the heaviest work on the page, and most visitors land on
@@ -690,9 +692,10 @@ export default function GlobeVideos() {
                   playing={playing}
                   onPlaying={setPlaying}
                   onShape={setRatio}
+                  onMoving={setMoving}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
-                {phone && ratio > 1 && !full && (
+                {phone && ratio > 1 && !full && !moving && (
                   <button key={`hint-${dest.id}-${clip}`} type="button" className="globe-rotate-hint" onClick={enterFull}>
                     <RotatePhoneIcon />
                     <span>Tap for full screen, then rotate</span>
@@ -700,7 +703,7 @@ export default function GlobeVideos() {
                 )}
                 {/* Already full screen, phone upright: just say to turn it.
                     Hidden by CSS once the phone is sideways. */}
-                {phone && ratio > 1 && full && (
+                {phone && ratio > 1 && full && !moving && (
                   <div key={`note-${dest.id}-${clip}`} className="globe-rotate-hint is-note" role="note">
                     <RotatePhoneIcon />
                     <span>Rotate your phone to watch it larger</span>
@@ -774,21 +777,48 @@ export default function GlobeVideos() {
 const CLIP_ZOOM_MAX = 4;
 // How a let-go swipe glides into place: unhurried, easing gently to a stop.
 const GLIDE = "0.6s cubic-bezier(0.25, 0.8, 0.25, 1)";
+// A little longer than GLIDE: when a clip counts as settled.
+const SETTLE_MS = 650;
 
 type Clip = { src?: string; poster?: string };
 
-function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape }: {
+function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape, onMoving }: {
   videos: Clip[]; clip: number; setClip: (n: number) => void; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
+  onMoving: (moving: boolean) => void;
 }) {
   const n = videos.length;
   const boxRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState(0);
   const [touching, setTouching] = useState(false);
-  const [view, setView] = useState({ s: 1, x: 0, y: 0 });
+  // Zoom/pan of the shown clip. Stored with the clip it belongs to, so a new
+  // clip always starts unzoomed.
+  const [zoom, setZoom] = useState({ clip, s: 1, x: 0, y: 0 });
+  const view = zoom.clip === clip ? zoom : { clip, s: 1, x: 0, y: 0 };
+  const setView = (v: { s: number; x: number; y: number }) => setZoom({ clip, ...v });
   const viewRef = useRef(view);
-  viewRef.current = view;
-  useEffect(() => { setView({ s: 1, x: 0, y: 0 }); }, [clip]);
+  useEffect(() => { viewRef.current = view; });
+
+  // The card's width, for turning a swipe distance into a fraction of a clip.
+  const [boxW, setBoxW] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const ro = new ResizeObserver(() => setBoxW(box.clientWidth || 1));
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
+  // "Moving": a finger is swiping, or the track is still gliding into place
+  // after a swipe, a dot tap or the next clip starting. Hints over the card
+  // wait until it's still.
+  const [settledClip, setSettledClip] = useState(clip);
+  useEffect(() => {
+    const t = setTimeout(() => setSettledClip(clip), SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [clip]);
+  const moving = drag !== 0 || settledClip !== clip;
+  useEffect(() => { onMoving(moving); }, [moving, onMoving]);
   const g = useRef({
     pts: new Map<number, { x: number; y: number }>(),
     start: { x: 0, y: 0 }, moved: false, swiping: false, captured: false,
@@ -927,8 +957,7 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         {videos.map((v, k) => {
           // How far this clip is from the middle, in card widths: it fades
           // and shrinks a little as it moves away, so a swipe feels soft.
-          const w = boxRef.current?.clientWidth || 1;
-          const m = Math.min(1, Math.abs(k - clip + drag / w));
+          const m = Math.min(1, Math.abs(k - clip + drag / boxW));
           return (
           <div
             key={k}
