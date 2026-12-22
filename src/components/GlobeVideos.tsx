@@ -56,12 +56,14 @@ type View = { phi: number; theta: number; scale: number; sx: number; sy: number 
 
 // Start facing the middle of the places on the list, zoomed in just enough
 // that all of them fit (a list of European cities gets a closer view than one
-// that spans the world).
+// that spans the world). Places marked outsideOpeningView don't count: the
+// visitor finds those by turning the globe or from the tabs.
 function homeView(): View {
-  const n = Math.max(1, DESTINATIONS.length);
+  const places = DESTINATIONS.filter((d) => !d.outsideOpeningView);
+  const n = Math.max(1, places.length);
   // Average on the sphere, so places either side of the date line still work.
   let X = 0, Y = 0, Z = 0;
-  for (const d of DESTINATIONS) {
+  for (const d of places) {
     const la = (d.lat * PI) / 180, lo = (d.lng * PI) / 180;
     X += Math.cos(la) * Math.cos(lo);
     Y += Math.cos(la) * Math.sin(lo);
@@ -72,7 +74,7 @@ function homeView(): View {
   const [phi, theta] = anglesFor(lat, lng);
   // How far the furthest place is from the middle, as seen on screen.
   let spread = 0;
-  for (const d of DESTINATIONS) {
+  for (const d of places) {
     const p = project(d.lat, d.lng, phi, theta);
     spread = Math.max(spread, Math.hypot(p.x, p.y));
   }
@@ -523,12 +525,18 @@ export default function GlobeVideos() {
             const prev = spots.current[i];
             const tries = LABEL_SPOTS.slice();
             if (prev) tries.unshift(prev);
-            for (const { side, dy } of tries) {
-              const gap = dy ? 26 : 14;
-              const r: [number, number, number, number] = side === "right"
-                ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
-                : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
-              if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
+            // First choice: a spot fully inside the frame. Only a place at the
+            // very edge falls back to one that is partly cut off.
+            for (const inside of [true, false]) {
+              for (const { side, dy } of tries) {
+                const gap = dy ? 26 : 14;
+                const r: [number, number, number, number] = side === "right"
+                  ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
+                  : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
+                if (inside && (r[0] < 4 || r[2] > w - 4)) continue;
+                if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
+              }
+              if (spot) break;
             }
           }
           spots.current[i] = spot && { side: spot.side, dy: spot.dy };
