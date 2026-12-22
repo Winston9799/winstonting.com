@@ -36,6 +36,8 @@ export type Destination = {
   subtitle?: string;
   lat: number;
   lng: number;
+  /** The globe opens on the other places (Europe); this one is found by turning it. */
+  outsideOpeningView?: boolean;
   /** Extra words the site search matches, e.g. cities and landmarks. */
   keywords?: string[];
   videos: DestinationVideo[];
@@ -146,6 +148,17 @@ export const DESTINATIONS: Destination[] = [
     keywords: ["Turkey", "Turkiye", "cats", "Bosphorus"],
     videos: [
       { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", caption: "The cats of Istanbul" },
+    ],
+  },
+  {
+    id: "singapore",
+    name: "Singapore",
+    lat: 1.29,
+    lng: 103.85,
+    outsideOpeningView: true,
+    keywords: ["Asia", "Southeast Asia", "fireworks", "Chinese New Year", "Lunar New Year", "CNY"],
+    videos: [
+      { src: "/videos/singapore/1.mp4", poster: "/videos/singapore/1.jpg", caption: "Lunar New Year fireworks, 28 February 2026" },
     ],
   },
 ];
