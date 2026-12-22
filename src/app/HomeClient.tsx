@@ -70,6 +70,7 @@ export default function HomeClient() {
               Winston&rsquo;s Adventure
             </span>
           </h2>
+          <p className="text-sm text-neutral-400 mt-3 text-center">The story behind the films</p>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
               Winston&rsquo;s Adventure is a collection of short travel films from places around the world. No grand
