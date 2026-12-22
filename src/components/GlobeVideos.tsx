@@ -698,6 +698,14 @@ export default function GlobeVideos() {
                     <span>Tap for full screen, then rotate</span>
                   </button>
                 )}
+                {/* Already full screen, phone upright: just say to turn it.
+                    Hidden by CSS once the phone is sideways. */}
+                {phone && ratio > 1 && full && (
+                  <div className="globe-rotate-hint is-note" role="note">
+                    <RotatePhoneIcon />
+                    <span>Rotate your phone to watch it larger</span>
+                  </div>
+                )}
                 <div className="absolute left-5 right-5 bottom-4 flex items-end justify-between gap-4">
                   <div>
                     {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
