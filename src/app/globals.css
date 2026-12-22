@@ -206,11 +206,13 @@ body {
   0% { box-shadow: 0 0 0 0 rgba(246, 190, 57, 0.6), 0 0 14px rgba(246, 190, 57, 0.8); }
   100% { box-shadow: 0 0 0 16px rgba(246, 190, 57, 0), 0 0 14px rgba(246, 190, 57, 0.8); }
 }
+/* Label position: --dx is the gap from the dot's centre to the label's near
+   edge, --dy its nudge up or down; set per frame by GlobeVideos. */
 .globe-hot-label {
   position: absolute;
   top: 50%;
-  left: 36px;
-  transform: translateY(-50%);
+  left: calc(22px + var(--dx, 14px));
+  transform: translateY(calc(-50% + var(--dy, 0px)));
   white-space: nowrap;
   font-size: 12px;
   line-height: 1;
@@ -222,7 +224,20 @@ body {
   transition: opacity 0.2s, background 0.2s, color 0.2s;
   cursor: pointer;
 }
-.globe-hot-label[data-side="left"] { left: auto; right: 36px; }
+.globe-hot-label[data-side="left"] { left: auto; right: calc(22px - var(--dx, -14px)); }
+/* Thin line from a dot to a label nudged away from it. */
+.globe-hot-line {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  height: 1px;
+  width: 0;
+  transform-origin: 0 50%;
+  background: rgba(246, 190, 57, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
 /* A hidden label (it would overlap another) can't be clicked either. */
 .globe-hot-label[data-side="none"] { opacity: 0; pointer-events: none; }
 .globe-hot:hover .globe-hot-label,
