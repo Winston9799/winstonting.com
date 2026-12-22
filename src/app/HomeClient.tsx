@@ -61,7 +61,7 @@ export default function HomeClient() {
       <GlobeVideos />
 
       {/* ── ABOUT ─────────────────────────────────────────────────────────── */}
-      <section className="relative z-10 pt-12 md:pt-16 pb-20 bg-midnight" id="about">
+      <section className="relative z-10 py-12 md:py-16 bg-midnight" id="about">
         <div className="max-w-3xl mx-auto px-6 md:px-10">
           {/* Two lines on phones ("About" / the name), one line from tablet up. */}
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
@@ -100,7 +100,7 @@ export default function HomeClient() {
       </section>
 
       {/* ── EXPLORE ───────────────────────────────────────────────────────── */}
-      <section className="relative z-10 py-24 bg-midnight overflow-hidden" id="explore-section">
+      <section className="relative z-10 py-12 md:py-16 bg-midnight overflow-hidden" id="explore-section">
         <div className="absolute top-12 left-1/3 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="text-center mb-10">
