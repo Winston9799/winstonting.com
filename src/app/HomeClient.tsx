@@ -46,7 +46,7 @@ export default function HomeClient() {
             </div>
             <div className="flex flex-wrap items-center gap-4 pt-8">
               {/* While the itinerary is hidden, the button leads to the globe instead. */}
-              <a className="btn-luxury-cta px-8 py-3.5" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
+              <a className="btn-luxury-cta" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
                 <span>{SHOW_TRIP_PAGES ? "View Itinerary" : "Explore"}</span>
                 <ArrowIcon />
               </a>
@@ -146,7 +146,7 @@ export default function HomeClient() {
                   </p>
                 </div>
                 <div className="pt-8">
-                  <a className={`btn-luxury-cta px-6 py-2.5${card.noMobileGold ? " btn-dim-mobile" : ""}`} href={card.href}>
+                  <a className={`btn-luxury-cta${card.noMobileGold ? " btn-dim-mobile" : ""}`} href={card.href}>
                     <span>{card.cta}</span>
                     <ArrowIcon />
                   </a>
