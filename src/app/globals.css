@@ -103,9 +103,9 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  /* Same height as the globe's place tabs (.globe-tabs). */
-  height: 52px;
-  padding: 0 2rem;
+  /* Same height as the gold pill on the selected place (.globe-tabs-pill). */
+  height: 42px;
+  padding: 0 1.375rem;
   border-radius: 9999px;
   background: rgba(18, 20, 26, 0.85);
   backdrop-filter: blur(8px);
