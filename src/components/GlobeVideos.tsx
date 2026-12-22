@@ -693,7 +693,7 @@ export default function GlobeVideos() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 {phone && ratio > 1 && !full && (
-                  <button type="button" className="globe-rotate-hint" onClick={enterFull}>
+                  <button key={`hint-${dest.id}-${clip}`} type="button" className="globe-rotate-hint" onClick={enterFull}>
                     <RotatePhoneIcon />
                     <span>Tap for full screen, then rotate</span>
                   </button>
@@ -701,7 +701,7 @@ export default function GlobeVideos() {
                 {/* Already full screen, phone upright: just say to turn it.
                     Hidden by CSS once the phone is sideways. */}
                 {phone && ratio > 1 && full && (
-                  <div className="globe-rotate-hint is-note" role="note">
+                  <div key={`note-${dest.id}-${clip}`} className="globe-rotate-hint is-note" role="note">
                     <RotatePhoneIcon />
                     <span>Rotate your phone to watch it larger</span>
                   </div>
