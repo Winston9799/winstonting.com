@@ -138,6 +138,9 @@ export default function GlobeVideos() {
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   useEffect(() => { playingRef.current = playing; }, [playing]);
+  // Another clip of the same place: it waits on its play button, nothing
+  // starts by itself.
+  const showClip = (n: number) => { setPlaying(false); setClip(n); };
   // Scrolled on to another section: pause, so the sound doesn't follow. The
   // card stays open at the same spot, ready to play again.
   const isFull = useRef(false); // full screen covers the page: never pause there
@@ -717,7 +720,7 @@ export default function GlobeVideos() {
                   key={dest.id}
                   videos={dest.videos}
                   clip={clip}
-                  setClip={setClip}
+                  setClip={showClip}
                   muted={muted}
                   playing={playing}
                   onPlaying={setPlaying}
@@ -756,7 +759,7 @@ export default function GlobeVideos() {
                           key={n}
                           type="button"
                           aria-label={`Video ${n + 1}`}
-                          onClick={() => setClip(n)}
+                          onClick={() => n !== clip && showClip(n)}
                           className="w-7 h-7 grid place-items-center"
                         >
                           <span className={`block h-1.5 rounded-full transition-all ${n === clip ? "w-5 bg-gold-400" : "w-1.5 bg-white/50"}`} />
@@ -869,20 +872,6 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
   }, [clip]);
   const moving = swiping || settledClip !== clip;
   useEffect(() => { onMoving(moving); }, [moving, onMoving]);
-  // iPhones allow sound only on a video the visitor started, one by one. So
-  // the tap that plays one clip also (re)loads the others, which counts as
-  // starting them: swiping on then keeps playing. The browser may fetch the
-  // start of those clips at this point, never the whole files.
-  const unlocked = useRef(new WeakSet<HTMLVideoElement>());
-  const toggle = (play: boolean) => {
-    if (play) {
-      trackRef.current?.querySelectorAll("video").forEach((v, k) => {
-        if (k !== clip && !unlocked.current.has(v)) v.load();
-        unlocked.current.add(v);
-      });
-    }
-    onPlaying(play);
-  };
   const g = useRef({
     pts: new Map<number, { x: number; y: number }>(),
     start: { x: 0, y: 0 }, moved: false, swiping: false, captured: false,
@@ -1002,11 +991,11 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
         const ox = e.clientX - (box.left + box.width / 2), oy = e.clientY - (box.top + box.height / 2);
         setView(clampView(s, -ox * (s - 1), -oy * (s - 1)));
       }
-      toggle(!playing); // put back what the first tap toggled
+      onPlaying(!playing); // put back what the first tap toggled
       return;
     }
     st.lastTap = now;
-    toggle(!playing);
+    onPlaying(!playing);
   };
 
   return (
@@ -1032,8 +1021,6 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               muted={muted}
               playing={playing}
               onPlaying={onPlaying}
-              onPlayTap={() => toggle(true)}
-              onEnded={() => setClip((clip + 1) % n)}
               onShape={onShape}
               view={k === clip ? view : UNZOOMED}
               smooth={!touching}
@@ -1049,10 +1036,10 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlaying, onPlayTap, onEnded, onShape, view, smooth }: {
+function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlaying, onShape, view, smooth }: {
   src?: string; poster?: string; active: boolean; shown: boolean; loop: boolean; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
-  onPlayTap: () => void; onEnded: () => void; onShape: (ratio: number) => void;
+  onShape: (ratio: number) => void;
   view: { s: number; x: number; y: number }; smooth: boolean;
 }) {
   const [failed, setFailed] = useState(!src);
@@ -1114,7 +1101,12 @@ function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlayin
           onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
           onPlay={() => active && onPlaying(true)}
           onTimeUpdate={(e) => run && !started && e.currentTarget.currentTime > 0 && setStarted(true)}
-          onEnded={() => active && onEnded()}
+          // Finished: back to the cover and its play button.
+          onEnded={(e) => {
+            e.currentTarget.currentTime = 0;
+            setStarted(false);
+            if (active) onPlaying(false);
+          }}
           onLoadedMetadata={(e) => {
             const { videoWidth: w, videoHeight: h } = e.currentTarget;
             if (w && h) setShape(w / h);
@@ -1135,7 +1127,7 @@ function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlayin
       </div>
       {run && !started && <span className="globe-loading" aria-hidden="true" />}
       {!playing && (
-        <button type="button" className="globe-play" onClick={onPlayTap} aria-label="Play video">
+        <button type="button" className="globe-play" onClick={() => onPlaying(true)} aria-label="Play video">
           {/* The triangle's own shape already sits optically centred in its box. */}
           <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
             <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
