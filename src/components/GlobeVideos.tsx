@@ -140,9 +140,6 @@ export default function GlobeVideos() {
   const [playing, setPlaying] = useState(false);
   const playingRef = useRef(false);
   useEffect(() => { playingRef.current = playing; }, [playing]);
-  // Another clip of the same place: it waits on its play button, nothing
-  // starts by itself.
-  const showClip = (n: number) => { setPlaying(false); setClip(n); };
   // Scrolled on to another section: pause, so the sound doesn't follow. The
   // card stays open at the same spot, ready to play again.
   const isFull = useRef(false); // full screen covers the page: never pause there
@@ -181,6 +178,36 @@ export default function GlobeVideos() {
     mq.addEventListener("change", set);
     return () => mq.removeEventListener("change", set);
   }, []);
+
+  // Another clip of the same place: it waits on its play button, nothing
+  // starts by itself.
+  // On desktop the card takes the video's shape. Sliding while it changes shape
+  // overshoots and shows black, so then the card fades out, is rebuilt in the
+  // new shape (`cuts`), and fades in.
+  const [cuts, setCuts] = useState(0);
+  const fadeOut = useRef<Animation | null>(null);
+  const showClip = (n: number) => {
+    setPlaying(false);
+    const card = cardRef.current;
+    const videos = active === null ? [] : DESTINATIONS[active].videos;
+    const tall = (k: number) => (SHAPES.get(videos[k]?.poster ?? "") ?? 1) < 1;
+    if (!card || phone || full || tall(clip) === tall(n)) { setClip(n); return; }
+    fadeOut.current?.cancel();
+    const out = card.animate({ opacity: [1, 0] }, { duration: 160, easing: "ease-out", fill: "forwards" });
+    out.onfinish = () => { setClip(n); setCuts((c) => c + 1); };
+    fadeOut.current = out;
+  };
+  // Fades the card in after such a cut, or when another place takes it over.
+  const wasOpen = useRef(false);
+  useLayoutEffect(() => {
+    const open = active !== null, before = wasOpen.current;
+    wasOpen.current = open;
+    fadeOut.current?.cancel();
+    fadeOut.current = null;
+    // Opening and closing have their own animation; a phone's card never changes shape.
+    if (!open || !before || window.matchMedia("(max-width: 767px)").matches) return;
+    cardRef.current?.animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-out" });
+  }, [active, cuts]);
 
   // Animation state lives in refs so the frame loop never re-renders React.
   const view = useRef<View>({ ...HOME });
@@ -368,6 +395,7 @@ export default function GlobeVideos() {
       if (!src) continue;
       const img = new Image();
       img.fetchPriority = first.includes(src) ? "auto" : "low";
+      img.onload = () => SHAPES.set(src, img.naturalWidth / img.naturalHeight);
       img.src = src;
       covers.current.push(img);
     }
@@ -587,6 +615,7 @@ export default function GlobeVideos() {
       stageRef.current?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
       select(i);
       setClip(Math.min(Math.max(n, 0), DESTINATIONS[i].videos.length - 1));
+      setCuts((c) => c + 1);
       setPlaying(play);
     };
     const onOpen = (e: Event) => open((e as CustomEvent<GlobeOpenDetail>).detail);
@@ -727,7 +756,7 @@ export default function GlobeVideos() {
             {dest && (
               <>
                 <ClipCarousel
-                  key={dest.id}
+                  key={`${dest.id}-${cuts}`}
                   videos={dest.videos}
                   clip={clip}
                   setClip={showClip}
@@ -829,6 +858,9 @@ const GLIDE = "0.5s cubic-bezier(0.22, 1, 0.36, 1)";
 const SETTLE_MS = 560;
 
 type Clip = { src?: string; poster?: string };
+// Each video's shape (width ÷ height) by its cover, known once that has loaded,
+// so the card can take the right shape straight away.
+const SHAPES = new Map<string, number>();
 
 function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlaying, onShape, onMoving }: {
   videos: Clip[]; clip: number; setClip: (n: number) => void;
@@ -1066,7 +1098,7 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
 }) {
   const [failed, setFailed] = useState(!src);
   const [started, setStarted] = useState(false);
-  const [shape, setShape] = useState(0);
+  const [shape, setShape] = useState(() => SHAPES.get(poster ?? "") ?? 0);
   const ref = useRef<HTMLVideoElement>(null);
   const run = active && playing;
   useLayoutEffect(() => {
@@ -1098,7 +1130,7 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
       if (v && v.currentTime > 0) v.currentTime = 0;
     };
   }, [shown]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (active && shape) onShape(shape);
   }, [active, shape, onShape]);
   if (failed) {
