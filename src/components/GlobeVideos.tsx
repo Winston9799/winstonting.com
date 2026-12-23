@@ -92,7 +92,7 @@ const HOME = homeView();
 type Spot = { group: number; place: number | null; name: string; lat: number; lng: number };
 const SPOTS: Spot[] = GROUPS.flatMap((g, group) => {
   const cities = g.places.map((place) => ({ group, place, ...DESTINATIONS[place] }));
-  if (cities.length === 1) return [{ ...cities[0], name: g.name }];
+  if (cities.length === 1) return cities; // the dot carries the city's own name
   const mid = (k: "lat" | "lng") => cities.reduce((sum, c) => sum + c[k], 0) / cities.length;
   return [{ group, place: null, name: g.name, lat: mid("lat"), lng: mid("lng") }, ...cities];
 });
