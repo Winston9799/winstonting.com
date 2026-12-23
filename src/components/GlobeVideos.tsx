@@ -143,6 +143,9 @@ export default function GlobeVideos() {
   // Another clip of the same place: it waits on its play button, nothing
   // starts by itself.
   const showClip = (n: number) => { setPlaying(false); setClip(n); };
+  // "Next video" is a request to watch it. Playing straight from the tap is
+  // also what lets an iPhone start it with sound.
+  const playClip = (n: number) => { setClip(n); setPlaying(true); };
   // Scrolled on to another section: pause, so the sound doesn't follow. The
   // card stays open at the same spot, ready to play again.
   const isFull = useRef(false); // full screen covers the page: never pause there
@@ -168,6 +171,8 @@ export default function GlobeVideos() {
   // on iPhone, which only allows that for bare videos, it fills the window.
   const [full, setFull] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  // The shown clip's <video>, for the progress line (set by ClipPlayer).
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
   const openedAt = useRef(0);
   // Phone layout (matches the CSS breakpoint): fixed-size card, rotate hint.
@@ -729,6 +734,8 @@ export default function GlobeVideos() {
                   videos={dest.videos}
                   clip={clip}
                   setClip={showClip}
+                  playClip={playClip}
+                  videoRef={videoRef}
                   muted={muted}
                   playing={playing}
                   onPlaying={setPlaying}
@@ -750,31 +757,35 @@ export default function GlobeVideos() {
                     <span>Rotate your phone to watch it larger</span>
                   </div>
                 )}
-                <div className="absolute left-5 right-5 bottom-4 flex items-end justify-between gap-4">
-                  <div>
-                    {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
-                    <h3 className="text-2xl md:text-3xl font-light text-white leading-tight">
-                      {dest.name}
-                    </h3>
-                    {dest.videos[clip]?.caption && (
-                      <p className="text-xs text-neutral-300 mt-1">{dest.videos[clip].caption}</p>
+                <div className="globe-card-foot">
+                  <div className="flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
+                      <h3 className="text-2xl md:text-3xl font-light text-white leading-tight">
+                        {dest.name}
+                      </h3>
+                      {dest.videos[clip]?.caption && (
+                        <p className="text-xs text-neutral-300 mt-1">{dest.videos[clip].caption}</p>
+                      )}
+                    </div>
+                    {dest.videos.length > 1 && (
+                      <div className="flex shrink-0 -mr-2 -mb-2 pointer-events-auto">
+                        {dest.videos.map((v, n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            aria-label={`Video ${n + 1}${v.caption ? `: ${v.caption}` : ""}`}
+                            aria-current={n === clip}
+                            onClick={() => n !== clip && showClip(n)}
+                            className="w-9 h-11 grid place-items-center"
+                          >
+                            <span className={`block h-2 rounded-full transition-all ${n === clip ? "w-6 bg-gold-400" : "w-2 bg-white/60"}`} />
+                          </button>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  {dest.videos.length > 1 && (
-                    <div className="flex gap-1.5 shrink-0 pb-1">
-                      {dest.videos.map((_, n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          aria-label={`Video ${n + 1}`}
-                          onClick={() => n !== clip && showClip(n)}
-                          className="w-7 h-7 grid place-items-center"
-                        >
-                          <span className={`block h-1.5 rounded-full transition-all ${n === clip ? "w-5 bg-gold-400" : "w-1.5 bg-white/50"}`} />
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <SeekBar key={`${dest.id}-${clip}`} videoRef={videoRef} />
                 </div>
                 {full ? (
                   <div className="globe-full-bar">
@@ -823,8 +834,9 @@ const SETTLE_MS = 560;
 
 type Clip = { src?: string; poster?: string };
 
-function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShape, onMoving }: {
-  videos: Clip[]; clip: number; setClip: (n: number) => void; muted: boolean;
+function ClipCarousel({ videos, clip, setClip, playClip, videoRef, muted, playing, onPlaying, onShape, onMoving }: {
+  videos: Clip[]; clip: number; setClip: (n: number) => void; playClip: (n: number) => void;
+  videoRef: React.RefObject<HTMLVideoElement | null>; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
   onMoving: (moving: boolean) => void;
 }) {
@@ -1025,6 +1037,9 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               active={k === clip}
               // The clip being left keeps its picture until it is out of sight.
               shown={k === clip || k === settledClip}
+              preload={k === clip ? "auto" : Math.abs(k - clip) === 1 ? "metadata" : "none"}
+              videoRef={videoRef}
+              onNext={k < n - 1 ? () => playClip(k + 1) : undefined}
               muted={muted}
               playing={playing}
               onPlaying={onPlaying}
@@ -1043,17 +1058,27 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, muted, playing, onPlaying, onShape, view, smooth }: {
-  src?: string; poster?: string; active: boolean; shown: boolean; muted: boolean;
+function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, muted, playing, onPlaying, onShape, view, smooth }: {
+  src?: string; poster?: string; active: boolean; shown: boolean;
+  /** The shown clip loads as soon as the card opens, so play starts at once. */
+  preload: "auto" | "metadata" | "none";
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  /** Offered when this clip has finished; absent on the last one. */
+  onNext?: () => void;
+  muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
   onShape: (ratio: number) => void;
   view: { s: number; x: number; y: number }; smooth: boolean;
 }) {
   const [failed, setFailed] = useState(!src);
   const [started, setStarted] = useState(false);
+  const [ended, setEnded] = useState(false);
   const [shape, setShape] = useState(0);
   const ref = useRef<HTMLVideoElement>(null);
   const run = active && playing;
+  useLayoutEffect(() => {
+    if (active) videoRef.current = ref.current;
+  }, [active, failed, videoRef]);
   // Set .muted directly: React doesn't reliably keep the attribute in sync.
   useEffect(() => {
     if (ref.current) ref.current.muted = muted;
@@ -1077,6 +1102,7 @@ function ClipPlayer({ src, poster, active, shown, muted, playing, onPlaying, onS
     const v = ref.current;
     return () => {
       setStarted(false);
+      setEnded(false);
       if (v && v.currentTime > 0) v.currentTime = 0;
     };
   }, [shown]);
@@ -1105,15 +1131,16 @@ function ClipPlayer({ src, poster, active, shown, muted, playing, onPlaying, onS
           src={src}
           muted={muted}
           playsInline
-          preload={active ? "metadata" : "none"}
+          preload={preload}
           // Reaching the end also fires "pause"; that is not the visitor pausing.
           onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
-          onPlay={() => active && onPlaying(true)}
+          onPlay={() => { setEnded(false); if (active) onPlaying(true); }}
           onTimeUpdate={(e) => run && !started && e.currentTarget.currentTime > 0 && setStarted(true)}
           // Finished: back to the cover and its play button.
           onEnded={(e) => {
             e.currentTarget.currentTime = 0;
             setStarted(false);
+            setEnded(true);
             if (active) onPlaying(false);
           }}
           onLoadedMetadata={(e) => {
@@ -1143,7 +1170,124 @@ function ClipPlayer({ src, poster, active, shown, muted, playing, onPlaying, onS
           </svg>
         </button>
       )}
+      {!playing && ended && onNext && (
+        <button type="button" className="globe-next" onClick={onNext}>
+          <span>Next video</span>
+          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
     </>
+  );
+}
+
+const clock = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+
+// Thin progress line at the foot of the card: shows how far the clip is and
+// can be dragged (or moved with the arrow keys) to skip. Hidden until the clip
+// has started. Written straight to the page, so it costs no React renders.
+function SeekBar({ videoRef }: { videoRef: React.RefObject<HTMLVideoElement | null> }) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
+  const dragging = useRef(false);
+  // While dragging: where the finger is, which the video may still be catching up to.
+  const wanted = useRef<number | null>(null);
+
+  const show = useCallback(() => {
+    const v = videoRef.current, bar = barRef.current;
+    if (!v || !bar) return;
+    const d = v.duration || 0;
+    const t = wanted.current ?? v.currentTime;
+    bar.parentElement?.classList.toggle("is-on", d > 0 && (t > 0 || dragging.current));
+    bar.style.setProperty("--p", String(d ? Math.min(1, t / d) : 0));
+    const text = `${clock(t)} / ${clock(d)}`;
+    if (timeRef.current && timeRef.current.textContent !== text) {
+      timeRef.current.textContent = text;
+      bar.setAttribute("aria-valuemax", String(Math.round(d)));
+      bar.setAttribute("aria-valuenow", String(Math.round(t)));
+      bar.setAttribute("aria-valuetext", text);
+    }
+  }, [videoRef]);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    let raf = 0;
+    const tick = () => { show(); raf = v.paused ? 0 : requestAnimationFrame(tick); };
+    const start = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    // A drag asks for one position at a time; when the video gets there, go on
+    // to wherever the finger is by now.
+    const seeked = () => {
+      const to = wanted.current;
+      if (to !== null && Math.abs(v.currentTime - to) > 0.05) v.currentTime = to;
+      else if (!dragging.current) wanted.current = null;
+      show();
+    };
+    const events = ["timeupdate", "loadedmetadata", "ended"] as const;
+    for (const e of events) v.addEventListener(e, show);
+    v.addEventListener("play", start);
+    v.addEventListener("seeked", seeked);
+    if (!v.paused) start();
+    show();
+    return () => {
+      cancelAnimationFrame(raf);
+      for (const e of events) v.removeEventListener(e, show);
+      v.removeEventListener("play", start);
+      v.removeEventListener("seeked", seeked);
+    };
+  }, [show, videoRef]);
+
+  const seek = (to: number) => {
+    const v = videoRef.current;
+    if (!v || !v.duration) return;
+    // Not quite to either end: 0 would hide the line, the end would finish the clip.
+    wanted.current = Math.max(0.05, Math.min(v.duration - 0.25, to));
+    if (!v.seeking) v.currentTime = wanted.current;
+    show();
+  };
+  const seekTo = (e: React.PointerEvent) => {
+    const r = barRef.current?.getBoundingClientRect();
+    if (r) seek(((e.clientX - r.left) / r.width) * (videoRef.current?.duration ?? 0));
+  };
+  const drop = () => {
+    dragging.current = false;
+    barRef.current?.classList.remove("is-dragging");
+    if (!videoRef.current?.seeking) wanted.current = null;
+  };
+
+  return (
+    <div className="globe-seek">
+      <div
+        ref={barRef}
+        className="globe-seek-bar"
+        role="slider"
+        tabIndex={0}
+        aria-label="Video position"
+        aria-valuemin={0}
+        aria-valuemax={0}
+        aria-valuenow={0}
+        onPointerDown={(e) => {
+          dragging.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          e.currentTarget.classList.add("is-dragging");
+          seekTo(e);
+        }}
+        onPointerMove={(e) => dragging.current && seekTo(e)}
+        onPointerUp={drop}
+        onPointerCancel={drop}
+        onKeyDown={(e) => {
+          const step = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0;
+          if (!step) return;
+          e.preventDefault();
+          seek((videoRef.current?.currentTime ?? 0) + step);
+        }}
+      >
+        <span className="globe-seek-line"><span /></span>
+        <span className="globe-seek-knob" />
+      </div>
+      <span ref={timeRef} className="globe-seek-time" />
+    </div>
   );
 }
 
