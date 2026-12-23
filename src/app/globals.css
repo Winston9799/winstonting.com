@@ -11,7 +11,7 @@
 :root {
   /* Base page colors — read by body below and by the bg-[var(--background)] class in layout.tsx */
   --foreground: #1d1d1d;
-  --background: #ffffff;
+  --background: #0a0b0e; /* midnight: shows through the see-through menu bar */
 }
 
 html {
