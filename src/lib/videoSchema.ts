@@ -19,7 +19,7 @@ export function videoSchema() {
         duration: `PT${v.seconds}S`,
         contentUrl: `${SITE_URL}${v.src}`,
         url: `${SITE_URL}${globeVideoHref(d.id, clip)}`,
-        contentLocation: { "@type": "Place", name: d.name },
+        contentLocation: { "@type": "Place", name: d.country ? `${d.name}, ${d.country}` : d.name },
         isFamilyFriendly: true,
       };
     }),
