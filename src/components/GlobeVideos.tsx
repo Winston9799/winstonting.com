@@ -86,13 +86,13 @@ function homeView(): View {
 }
 const HOME = homeView();
 
-// The dots on the globe: one per country or stand-alone place, plus one per
-// city of a country with several. The country's own dot (place: null) shows
+// The dots on the globe: one per place, plus one for a country whose cities
+// share a tab (ONE_TAB_COUNTRIES in destinations.ts). The country's own dot (place: null) shows
 // until the country is opened, then its cities take over.
 type Spot = { group: number; place: number | null; name: string; lat: number; lng: number };
 const SPOTS: Spot[] = GROUPS.flatMap((g, group) => {
   const cities = g.places.map((place) => ({ group, place, ...DESTINATIONS[place] }));
-  if (cities.length === 1) return cities; // the dot carries the city's own name
+  if (cities.length === 1) return cities;
   const mid = (k: "lat" | "lng") => cities.reduce((sum, c) => sum + c[k], 0) / cities.length;
   return [{ group, place: null, name: g.name, lat: mid("lat"), lng: mid("lng") }, ...cities];
 });
@@ -682,9 +682,9 @@ export default function GlobeVideos() {
   // visitor to press play, since browsers block sound without a tap.
   useEffect(() => {
     const open = ({ id, clip: n, play }: GlobeOpenDetail) => {
-      // A country's id (…#watch=china) opens the country.
+      // A country's name (…#watch=china) opens its shared tab, or its first city.
       const g = GROUPS.findIndex((x) => x.id === id);
-      const i = DESTINATIONS.findIndex((d) => d.id === id || (!hasCities(g) && d === DESTINATIONS[GROUPS[g]?.places[0]]));
+      const i = DESTINATIONS.findIndex((d) => d.id === id || (g < 0 && d.country?.toLowerCase() === id));
       if (i < 0 && g < 0) return;
       stageRef.current?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
       if (i < 0) { openGroup(g); return; }
