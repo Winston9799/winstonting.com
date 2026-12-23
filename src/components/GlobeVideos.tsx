@@ -143,9 +143,6 @@ export default function GlobeVideos() {
   // Another clip of the same place: it waits on its play button, nothing
   // starts by itself.
   const showClip = (n: number) => { setPlaying(false); setClip(n); };
-  // "Next video" is a request to watch it. Playing straight from the tap is
-  // also what lets an iPhone start it with sound.
-  const playClip = (n: number) => { setClip(n); setPlaying(true); };
   // Scrolled on to another section: pause, so the sound doesn't follow. The
   // card stays open at the same spot, ready to play again.
   const isFull = useRef(false); // full screen covers the page: never pause there
@@ -734,7 +731,6 @@ export default function GlobeVideos() {
                   videos={dest.videos}
                   clip={clip}
                   setClip={showClip}
-                  playClip={playClip}
                   videoRef={videoRef}
                   muted={muted}
                   playing={playing}
@@ -834,8 +830,8 @@ const SETTLE_MS = 560;
 
 type Clip = { src?: string; poster?: string };
 
-function ClipCarousel({ videos, clip, setClip, playClip, videoRef, muted, playing, onPlaying, onShape, onMoving }: {
-  videos: Clip[]; clip: number; setClip: (n: number) => void; playClip: (n: number) => void;
+function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlaying, onShape, onMoving }: {
+  videos: Clip[]; clip: number; setClip: (n: number) => void;
   videoRef: React.RefObject<HTMLVideoElement | null>; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
   onMoving: (moving: boolean) => void;
@@ -1039,7 +1035,6 @@ function ClipCarousel({ videos, clip, setClip, playClip, videoRef, muted, playin
               shown={k === clip || k === settledClip}
               preload={k === clip ? "auto" : Math.abs(k - clip) === 1 ? "metadata" : "none"}
               videoRef={videoRef}
-              onNext={k < n - 1 ? () => playClip(k + 1) : undefined}
               muted={muted}
               playing={playing}
               onPlaying={onPlaying}
@@ -1058,13 +1053,11 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, muted, playing, onPlaying, onShape, view, smooth }: {
+function ClipPlayer({ src, poster, active, shown, preload, videoRef, muted, playing, onPlaying, onShape, view, smooth }: {
   src?: string; poster?: string; active: boolean; shown: boolean;
   /** The shown clip loads as soon as the card opens, so play starts at once. */
   preload: "auto" | "metadata" | "none";
   videoRef: React.RefObject<HTMLVideoElement | null>;
-  /** Offered when this clip has finished; absent on the last one. */
-  onNext?: () => void;
   muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
   onShape: (ratio: number) => void;
@@ -1072,7 +1065,6 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, mut
 }) {
   const [failed, setFailed] = useState(!src);
   const [started, setStarted] = useState(false);
-  const [ended, setEnded] = useState(false);
   const [shape, setShape] = useState(0);
   const ref = useRef<HTMLVideoElement>(null);
   const run = active && playing;
@@ -1102,7 +1094,6 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, mut
     const v = ref.current;
     return () => {
       setStarted(false);
-      setEnded(false);
       if (v && v.currentTime > 0) v.currentTime = 0;
     };
   }, [shown]);
@@ -1134,13 +1125,12 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, mut
           preload={preload}
           // Reaching the end also fires "pause"; that is not the visitor pausing.
           onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
-          onPlay={() => { setEnded(false); if (active) onPlaying(true); }}
+          onPlay={() => active && onPlaying(true)}
           onTimeUpdate={(e) => run && !started && e.currentTarget.currentTime > 0 && setStarted(true)}
           // Finished: back to the cover and its play button.
           onEnded={(e) => {
             e.currentTarget.currentTime = 0;
             setStarted(false);
-            setEnded(true);
             if (active) onPlaying(false);
           }}
           onLoadedMetadata={(e) => {
@@ -1167,14 +1157,6 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, onNext, mut
           {/* The triangle's own shape already sits optically centred in its box. */}
           <svg viewBox="0 0 24 24" className="w-7 h-7" fill="currentColor" aria-hidden="true">
             <path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" />
-          </svg>
-        </button>
-      )}
-      {!playing && ended && onNext && (
-        <button type="button" className="globe-next" onClick={onNext}>
-          <span>Next video</span>
-          <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
       )}

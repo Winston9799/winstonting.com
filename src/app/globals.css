@@ -337,28 +337,6 @@ body {
   transform: scale(1.08);
   box-shadow: 0 0 0 12px rgba(246, 190, 57, 0.25), 0 12px 32px rgba(0, 0, 0, 0.5);
 }
-/* "Next video", under the play button once a clip has finished. */
-.globe-next {
-  position: absolute;
-  top: calc(50% + 58px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 42px;
-  padding: 0 14px 0 20px;
-  border-radius: 999px;
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(246, 190, 57, 0.55);
-}
-.globe-next:hover { color: #f6be39; border-color: #f6be39; }
-
 /* Foot of the video card: place, caption and dots, with the progress line
    under them. Only the controls catch touches, so swipes pass through. */
 .globe-card-foot {
