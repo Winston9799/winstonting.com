@@ -157,8 +157,8 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* ── STAY SHOWCASE ─────────────────────────────────────────────────── */}
-      <section className="relative py-40 md:py-56 min-h-[560px] flex items-center justify-center overflow-hidden" id="hotel-showcase">
+      {/* ── CLOSING BANNER ────────────────────────────────────────────────── */}
+      <section className="relative py-40 md:py-56 min-h-[560px] flex items-center justify-center overflow-hidden" id="next-journey">
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -173,10 +173,10 @@ export default function HomeClient() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 text-center">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            Where to Stay
+            The Journey Never Stops
           </h2>
           <p className="text-sm text-neutral-300 mt-2">
-            On every trip, a place to stay chosen with care
+            There&rsquo;s always another place worth filming
           </p>
         </div>
 
