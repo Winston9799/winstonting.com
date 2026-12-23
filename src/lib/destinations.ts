@@ -13,7 +13,11 @@
 //      search engines read them.
 //   3. Give it as many videos as you like; with more than one, the card plays
 //      them in order and shows buttons to switch between them.
-//   4. Optional: keywords — other words people might type in the site search
+//   4. A city in a country with several cities (Beijing, Chengdu…): one entry per
+//      city, each with country: "China". The country gets one tab. With one city
+//      the tab opens its films straight away; with more, the globe zooms in to
+//      the country and shows a dot per city to choose from.
+//   5. Optional: keywords — other words people might type in the site search
 //      to find it (cities, landmarks, other spellings). Every video is in the
 //      search automatically. A video can carry its own keywords too (a town or
 //      landmark only that clip shows), so a search finds just that clip.
@@ -37,6 +41,8 @@ export type Destination = {
   id: string;
   /** Name shown on the globe, the buttons and the card. */
   name: string;
+  /** Entries with the same country share one tab (see step 4 above). */
+  country?: string;
   /** Small line above the title, e.g. the city or region. */
   subtitle?: string;
   lat: number;
@@ -159,15 +165,16 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
-    id: "china",
-    name: "China",
+    id: "beijing",
+    name: "Beijing",
+    country: "China",
     lat: 39.92,
     lng: 116.4,
     outsideOpeningView: true,
-    keywords: ["Beijing", "Peking", "Asia"],
+    keywords: ["Peking", "Asia"],
     videos: [
-      { src: "/videos/china/1.mp4", poster: "/videos/china/1.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 73, caption: "Gubei Water Town, Beijing", keywords: ["Gubei", "Gubeikou", "Miyun", "water town"] },
-      { src: "/videos/china/2.mp4", poster: "/videos/china/2.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 87, caption: "The Forbidden City, Beijing", keywords: ["Forbidden City", "Palace Museum", "Gugong", "Jingshan"] },
+      { src: "/videos/beijing/1.mp4", poster: "/videos/beijing/1.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 73, caption: "Gubei Water Town", keywords: ["Gubei", "Gubeikou", "Miyun", "water town"] },
+      { src: "/videos/beijing/2.mp4", poster: "/videos/beijing/2.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 87, caption: "The Forbidden City", keywords: ["Forbidden City", "Palace Museum", "Gugong", "Jingshan"] },
     ],
   },
   {
@@ -182,3 +189,17 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
 ];
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+// One per country (or stand-alone place), in list order. `places` are positions
+// in DESTINATIONS; `films` counts them all.
+export type DestinationGroup = { id: string; name: string; places: number[]; films: number };
+
+export const GROUPS: DestinationGroup[] = [];
+DESTINATIONS.forEach((d, i) => {
+  const name = d.country ?? d.name;
+  let g = GROUPS.find((x) => x.name === name);
+  if (!g) GROUPS.push((g = { id: d.country ? name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : d.id, name, places: [], films: 0 }));
+  g.places.push(i);
+  g.films += d.videos.length;
+});

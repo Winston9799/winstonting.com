@@ -503,6 +503,25 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 .globe-chips.more-left { --fade-l: 32px; }
 .globe-chips.more-right { --fade-r: 32px; }
 /* Globe zoom: + / − stacked in the stage's bottom-left corner. */
+/* Back from a country's cities to the whole globe. */
+.globe-back {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #f6be39;
+  background: rgba(10, 11, 14, 0.85);
+  border: 1px solid rgba(246, 190, 57, 0.35);
+  transition: background-color 0.15s;
+}
+.globe-back:hover { background: rgba(38, 32, 16, 0.95); }
 .globe-zoom {
   position: absolute;
   left: 14px;

@@ -14,7 +14,7 @@ export function trackFilm(moment: FilmMoment, place: Destination, clip: number) 
   const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
   (w.dataLayer ??= []).push({
     event: `film_${moment}`,
-    film_country: place.name,
+    film_country: place.country ?? place.name,
     film_name: place.videos[clip]?.caption ?? `${place.name} ${clip + 1}`,
   });
 }

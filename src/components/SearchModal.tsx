@@ -30,9 +30,9 @@ const VIDEOS: VideoResult[] = DESTINATIONS.flatMap((d) =>
     id: d.id,
     clip,
     title: v.caption || d.name,
-    place: [d.name, d.subtitle].filter(Boolean).join(" · "),
+    place: [d.name, d.country ?? d.subtitle].filter(Boolean).join(" · "),
     poster: v.poster,
-    terms: [d.name, d.subtitle ?? "", v.caption ?? "", ...(d.keywords ?? []), ...(v.keywords ?? [])],
+    terms: [d.name, d.country ?? "", d.subtitle ?? "", v.caption ?? "", ...(d.keywords ?? []), ...(v.keywords ?? [])],
   })),
 );
 

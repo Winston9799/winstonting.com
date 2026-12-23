@@ -11,6 +11,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import {
   DESTINATIONS,
   GLOBE_OPEN_EVENT,
+  GROUPS,
   parseGlobeHash,
   type Destination,
   type GlobeOpenDetail,
@@ -85,6 +86,30 @@ function homeView(): View {
 }
 const HOME = homeView();
 
+// The dots on the globe: one per country or stand-alone place, plus one per
+// city of a country with several. The country's own dot (place: null) shows
+// until the country is opened, then its cities take over.
+type Spot = { group: number; place: number | null; name: string; lat: number; lng: number };
+const SPOTS: Spot[] = GROUPS.flatMap((g, group) => {
+  const cities = g.places.map((place) => ({ group, place, ...DESTINATIONS[place] }));
+  if (cities.length === 1) return [{ ...cities[0], name: g.name }];
+  const mid = (k: "lat" | "lng") => cities.reduce((sum, c) => sum + c[k], 0) / cities.length;
+  return [{ group, place: null, name: g.name, lat: mid("lat"), lng: mid("lng") }, ...cities];
+});
+const groupOf = (place: number) => GROUPS.findIndex((g) => g.places.includes(place));
+const hasCities = (group: number | null) => group !== null && GROUPS[group]?.places.length > 1;
+
+// Facing a country, as close as its cities all fit.
+function countryView(group: number) {
+  const { lat, lng } = SPOTS.find((s) => s.group === group && s.place === null)!;
+  const [phi, theta] = anglesFor(lat, lng);
+  const spread = Math.max(...GROUPS[group].places.map((i) => {
+    const p = project(DESTINATIONS[i].lat, DESTINATIONS[i].lng, phi, theta);
+    return Math.hypot(p.x, p.y);
+  }));
+  return { phi, theta, scale: Math.min(ZOOM_MAX, Math.max(1.6, 0.7 / Math.max(spread, 0.01))) };
+}
+
 // Where a label may sit, tried in order: level with its dot, then nudged up or
 // down (px) when places are close together.
 const LABEL_SPOTS = [0, -28, 28, -56, 56, -84, 84].flatMap((dy) =>
@@ -100,6 +125,8 @@ function pointedAt(e: React.PointerEvent) {
 
 export default function GlobeVideos() {
   const stageRef = useRef<HTMLDivElement>(null);
+  // The open tab (position in GROUPS), for code outside React renders.
+  const areaRef = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   // Where each label sat last frame; it stays there while that spot is free,
@@ -109,8 +136,10 @@ export default function GlobeVideos() {
   // sweeping across close-together places doesn't flick between them.
   const hoverTimer = useRef<number | undefined>(undefined);
   const hoverAt = (i: number) => {
+    // Resting on the country that's already open mustn't close its film.
+    if (SPOTS[i].place === null && SPOTS[i].group === areaRef.current) return;
     window.clearTimeout(hoverTimer.current);
-    hoverTimer.current = window.setTimeout(() => select(i), 220);
+    hoverTimer.current = window.setTimeout(() => pick(i), 220);
   };
   const hoverOut = () => window.clearTimeout(hoverTimer.current);
   // Close-together places have overlapping tap areas, so a tap or hover on
@@ -119,7 +148,7 @@ export default function GlobeVideos() {
   const placeAt = (x: number, y: number, fallback: number) => {
     let best = fallback, bestD = Infinity;
     hotRefs.current.forEach((el, i) => {
-      if (!el || el.style.opacity === "0") return;
+      if (!el || el.style.opacity === "0" || el.style.visibility === "hidden") return;
       const label = el.lastElementChild as HTMLElement | null;
       if (label && label.dataset.side !== "none") {
         const r = label.getBoundingClientRect();
@@ -134,7 +163,11 @@ export default function GlobeVideos() {
     });
     return best;
   };
+  // The place whose films are open (position in DESTINATIONS), and the tab it
+  // belongs to. A country with several cities can be open with no place chosen
+  // yet: then the globe shows its cities.
   const [active, setActive] = useState<number | null>(null);
+  const [area, setArea] = useState<number | null>(null);
   const [clip, setClip] = useState(0);
   // Videos wait for the play button; pressing it plays with sound, and the
   // speaker button mutes. Once playing, the next video of the same place
@@ -230,7 +263,8 @@ export default function GlobeVideos() {
     const w = stage?.clientWidth ?? 1000;
     const wide = w >= 768;
     const [phi, theta] = anglesFor(d.lat, d.lng);
-    const scale = wide ? 2.1 : 1.9;
+    const g = groupOf(i);
+    const scale = Math.max(wide ? 2.1 : 1.9, hasCities(g) ? countryView(g).scale : 0);
     // Phone: the card fills the whole stage whatever the video's shape, so
     // the globe just turns to the place behind it.
     openedAt.current = performance.now();
@@ -247,11 +281,33 @@ export default function GlobeVideos() {
   const select = useCallback((i: number) => {
     if (activeRef.current === i) return;
     activeRef.current = i;
+    areaRef.current = groupOf(i);
     setActive(i);
+    setArea(groupOf(i));
     setClip(0);
     setPlaying(false);
     aim(i);
   }, [aim, setClip, setPlaying]);
+
+  // Turn to a country and show its cities, with no film open.
+  const aimCountry = useCallback((g: number) => {
+    const v = countryView(g);
+    target.current = { ...v, phi: nearestAngle(view.current.phi, v.phi), sx: 0, sy: 0 };
+  }, []);
+  const openGroup = useCallback((g: number) => {
+    if (!hasCities(g)) { select(GROUPS[g].places[0]); return; }
+    activeRef.current = null;
+    areaRef.current = g;
+    setActive(null);
+    setArea(g);
+    setPlaying(false);
+    aimCountry(g);
+  }, [aimCountry, select, setPlaying]);
+  const pick = (s: number) => {
+    const { place, group } = SPOTS[s];
+    if (place === null) openGroup(group);
+    else select(place);
+  };
 
   // Sideways-scrolling place row: which ends have more tags hidden past them
   // (fades that side), and a one-time nudge the first time
@@ -296,7 +352,7 @@ export default function GlobeVideos() {
     const row = chipsRef.current;
     if (!row) return;
     const place = () => {
-      const chip = row.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+      const chip = row.querySelector<HTMLElement>(`[data-chip="${area}"]`);
       if (chip) setPill({ left: chip.offsetLeft, width: chip.offsetWidth, show: true });
       else setPill((p) => ({ ...p, show: false }));
     };
@@ -304,16 +360,16 @@ export default function GlobeVideos() {
     const resize = new ResizeObserver(place);
     resize.observe(row);
     return () => resize.disconnect();
-  }, [active]);
+  }, [area]);
 
   // Keep the chosen place's tag in view in the sideways-scrolling row.
   useEffect(() => {
     const row = chipsRef.current;
-    const chip = row?.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+    const chip = row?.querySelector<HTMLElement>(`[data-chip="${area}"]`);
     if (!row || !chip) return;
     const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
     row.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
-  }, [active]);
+  }, [area]);
 
   useEffect(() => {
     ratioRef.current = ratio;
@@ -376,11 +432,16 @@ export default function GlobeVideos() {
   const close = useCallback(() => {
     setFull(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    // From a city's film back to its country's cities; from there (or from
+    // any other place) back to the whole globe.
+    if (activeRef.current !== null && hasCities(areaRef.current)) { openGroup(areaRef.current!); return; }
     activeRef.current = null;
+    areaRef.current = null;
     setActive(null);
+    setArea(null);
     setPlaying(false);
     target.current = { ...HOME, phi: nearestAngle(view.current.phi, base.current) };
-  }, [setPlaying]);
+  }, [openGroup, setPlaying]);
 
   // Build the globe only when its section is about to scroll into view: the
   // WebGL set-up is the heaviest work on the page, and most visitors land on
@@ -443,6 +504,7 @@ export default function GlobeVideos() {
         // Re-aim only: keep the clip and whether it's playing (phones resize
         // the page as the address bar hides).
         if (activeRef.current !== null) aim(activeRef.current);
+        else if (areaRef.current !== null) aimCountry(areaRef.current);
       });
       resize.observe(stage);
 
@@ -458,7 +520,7 @@ export default function GlobeVideos() {
         return Math.hypot(a.x - b.x, a.y - b.y);
       };
       const down = (e: PointerEvent) => {
-        if ((e.target as HTMLElement).closest(".globe-hot, .globe-card, .globe-zoom")) return;
+        if ((e.target as HTMLElement).closest(".globe-hot, .globe-card, .globe-zoom, .globe-back")) return;
         touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (touches.size === 2) {
           drag.current = null;
@@ -481,13 +543,14 @@ export default function GlobeVideos() {
         const per = 1 / (0.8 * (Math.min(w, h) / 2) * view.current.scale);
         target.current.phi = d.phi + dx * per;
         target.current.theta = Math.max(-1.2, Math.min(1.2, d.theta + dy * per));
-        base.current = target.current.phi;
+        // Looking around inside a country doesn't move where the globe rests.
+        if (!hasCities(areaRef.current)) base.current = target.current.phi;
       };
       const up = (e: PointerEvent) => {
         touches.delete(e.pointerId);
         if (touches.size < 2) pinch = null;
         // Sway resumes from where the visitor left the globe.
-        if (drag.current?.moved) base.current = target.current.phi - Math.sin(performance.now() / 6000) * 0.35;
+        if (drag.current?.moved && !hasCities(areaRef.current)) base.current = target.current.phi - Math.sin(performance.now() / 6000) * 0.35;
         drag.current = null;
       };
       stage.addEventListener("pointerdown", down);
@@ -508,7 +571,7 @@ export default function GlobeVideos() {
           (w < 768 || (playingRef.current && !drag.current))
         ) return;
         const v = view.current, t = target.current;
-        if (activeRef.current === null && !pointerInside.current && !drag.current && !reduced) {
+        if (areaRef.current === null && !pointerInside.current && !drag.current && !reduced) {
           // Sway gently either side of the places instead of spinning away.
           t.phi = base.current + Math.sin(performance.now() / 6000) * 0.35;
         }
@@ -528,20 +591,27 @@ export default function GlobeVideos() {
         const R = 0.8 * (Math.min(w, h) / 2) * v.scale;
         const cx = w / 2 + v.sx, cy = h / 2 + v.sy;
         const placed: [number, number, number, number][] = [];
-        const pts = DESTINATIONS.map((d) => {
-          const p = project(d.lat, d.lng, v.phi, v.theta);
-          return { x: cx + p.x * R, y: cy - p.y * R, z: p.z };
+        // Inside a country: only its cities. Otherwise one dot per country.
+        const inside = hasCities(areaRef.current);
+        const hidden = (s: Spot) => inside
+          ? s.group !== areaRef.current || s.place === null
+          : hasCities(s.group) && s.place !== null;
+        const isActive = (i: number) => SPOTS[i].place !== null && SPOTS[i].place === activeRef.current;
+        const pts = SPOTS.map((s) => {
+          const p = project(s.lat, s.lng, v.phi, v.theta);
+          return { x: cx + p.x * R, y: cy - p.y * R, z: hidden(s) ? -1 : p.z };
         });
-        const order = DESTINATIONS.map((d, i) => ({ i, p: project(d.lat, d.lng, v.phi, v.theta) }))
+        const order = SPOTS.map((s, i) => ({ i, p: project(s.lat, s.lng, v.phi, v.theta) }))
           // Fixed order (active first, then list order) so who gets the best
           // spot doesn't change from frame to frame.
-          .sort((a, b) => (a.i === activeRef.current ? -1 : b.i === activeRef.current ? 1 : a.i - b.i));
+          .sort((a, b) => (isActive(a.i) ? -1 : isActive(b.i) ? 1 : a.i - b.i));
         for (const { i, p } of order) {
           const el = hotRefs.current[i];
           if (!el) continue;
           const x = cx + p.x * R, y = cy - p.y * R;
-          const shown = p.z > 0.12 && x > -20 && x < w + 20 && y > -20 && y < h + 20;
+          const shown = pts[i].z > 0.12 && x > -20 && x < w + 20 && y > -20 && y < h + 20;
           el.style.transform = `translate(${x}px, ${y}px)`;
+          el.style.visibility = hidden(SPOTS[i]) ? "hidden" : "visible";
           el.style.opacity = shown ? "1" : "0";
           el.style.pointerEvents = shown ? "auto" : "none";
           const label = el.lastElementChild as HTMLElement | null;
@@ -559,13 +629,13 @@ export default function GlobeVideos() {
             if (prev) tries.unshift(prev);
             // First choice: a spot fully inside the frame. Only a place at the
             // very edge falls back to one that is partly cut off.
-            for (const inside of [true, false]) {
+            for (const whole of [true, false]) {
               for (const { side, dy } of tries) {
                 const gap = dy ? 26 : 14;
                 const r: [number, number, number, number] = side === "right"
                   ? [x + gap, y + dy - 12, x + gap + lw, y + dy + 12]
                   : [x - gap - lw, y + dy - 12, x - gap, y + dy + 12];
-                if (inside && (r[0] < 4 || r[2] > w - 4)) continue;
+                if (whole && (r[0] < 4 || r[2] > w - 4)) continue;
                 if (free(r)) { spot = { side, dy, gap }; placed.push(r); break; }
               }
               if (spot) break;
@@ -605,16 +675,19 @@ export default function GlobeVideos() {
       cancelled = true;
       teardown();
     };
-  }, [aim, near]);
+  }, [aim, aimCountry, near]);
 
   // Opened from the site search: turn to the place, pick the clip, and play
   // it. Linked from another page (/#watch=france-2): same, but wait for the
   // visitor to press play, since browsers block sound without a tap.
   useEffect(() => {
     const open = ({ id, clip: n, play }: GlobeOpenDetail) => {
-      const i = DESTINATIONS.findIndex((d) => d.id === id);
-      if (i < 0) return;
+      // A country's id (…#watch=china) opens the country.
+      const g = GROUPS.findIndex((x) => x.id === id);
+      const i = DESTINATIONS.findIndex((d) => d.id === id || (!hasCities(g) && d === DESTINATIONS[GROUPS[g]?.places[0]]));
+      if (i < 0 && g < 0) return;
       stageRef.current?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (i < 0) { openGroup(g); return; }
       select(i);
       setClip(Math.min(Math.max(n, 0), DESTINATIONS[i].videos.length - 1));
       setCuts((c) => c + 1);
@@ -635,7 +708,7 @@ export default function GlobeVideos() {
       window.removeEventListener(GLOBE_OPEN_EVENT, onOpen);
       window.removeEventListener("hashchange", fromHash);
     };
-  }, [select]);
+  }, [openGroup, select]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -667,8 +740,8 @@ export default function GlobeVideos() {
           <button
             type="button"
             className="globe-tabs-arrow"
-            onClick={() => select(active === null ? DESTINATIONS.length - 1 : Math.max(0, active - 1))}
-            disabled={active === 0}
+            onClick={() => openGroup(area === null ? GROUPS.length - 1 : Math.max(0, area - 1))}
+            disabled={area === 0}
             aria-label="Previous place"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -683,19 +756,19 @@ export default function GlobeVideos() {
                 style={{ transform: `translateX(${pill.left}px)`, width: pill.width, opacity: pill.show ? 1 : 0 }}
                 aria-hidden="true"
               />
-              {DESTINATIONS.map((d, i) => (
+              {GROUPS.map((g, i) => (
                 <button
-                  key={d.id}
+                  key={g.id}
                   type="button"
                   data-chip={i}
-                  aria-pressed={active === i}
-                  onPointerMove={(e) => pointedAt(e) && hoverAt(i)}
+                  aria-pressed={area === i}
+                  onPointerMove={(e) => pointedAt(e) && hoverAt(SPOTS.findIndex((s) => s.group === i))}
                   onPointerLeave={hoverOut}
-                  onClick={() => { hoverOut(); select(i); }}
-                  className={`globe-tab${active === i ? " is-active" : ""}`}
+                  onClick={() => { hoverOut(); openGroup(i); }}
+                  className={`globe-tab${area === i ? " is-active" : ""}`}
                 >
-                  {d.name}
-                  {d.videos.length > 1 && <span className="globe-tab-count">×{d.videos.length}</span>}
+                  {g.name}
+                  {g.films > 1 && <span className="globe-tab-count">×{g.films}</span>}
                 </button>
               ))}
             </div>
@@ -703,8 +776,8 @@ export default function GlobeVideos() {
           <button
             type="button"
             className="globe-tabs-arrow"
-            onClick={() => select(active === null ? 0 : Math.min(DESTINATIONS.length - 1, active + 1))}
-            disabled={active === DESTINATIONS.length - 1}
+            onClick={() => openGroup(area === null ? 0 : Math.min(GROUPS.length - 1, area + 1))}
+            disabled={area === GROUPS.length - 1}
             aria-label="Next place"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -728,21 +801,28 @@ export default function GlobeVideos() {
             </button>
           </div>
 
-          {DESTINATIONS.map((d, i) => (
+          {hasCities(area) && active === null && (
+            <button type="button" className="globe-back" onClick={close}>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+              All places
+            </button>
+          )}
+
+          {SPOTS.map((s, i) => (
             <button
-              key={d.id}
+              key={`${s.group}-${s.place}`}
               ref={(el) => { hotRefs.current[i] = el; }}
               type="button"
-              aria-label={d.name}
-              aria-pressed={active === i}
-              className={`globe-hot${active === i ? " is-active" : ""}`}
+              aria-label={s.name}
+              aria-pressed={s.place !== null && active === s.place}
+              className={`globe-hot${s.place !== null && active === s.place ? " is-active" : ""}`}
               onPointerMove={(e) => pointedAt(e) && hoverAt(placeAt(e.clientX, e.clientY, i))}
               onPointerLeave={hoverOut}
-              onClick={(e) => { hoverOut(); select(e.detail ? placeAt(e.clientX, e.clientY, i) : i); }}
+              onClick={(e) => { hoverOut(); pick(e.detail ? placeAt(e.clientX, e.clientY, i) : i); }}
             >
               <span className="globe-hot-dot" />
               <span className="globe-hot-line" aria-hidden="true" />
-              <span className="globe-hot-label">{d.name}</span>
+              <span className="globe-hot-label">{s.name}</span>
             </button>
           ))}
 
@@ -785,7 +865,7 @@ export default function GlobeVideos() {
                 <div className="globe-card-foot">
                   <div className="flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                      {dest.subtitle && <p className="text-xs text-gold-400">{dest.subtitle}</p>}
+                      {(dest.country ?? dest.subtitle) && <p className="text-xs text-gold-400">{dest.country ?? dest.subtitle}</p>}
                       <h3 className="text-2xl md:text-3xl font-light text-white leading-tight">
                         {dest.name}
                       </h3>
