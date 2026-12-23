@@ -166,7 +166,7 @@ export const DESTINATIONS: Destination[] = [
     outsideOpeningView: true,
     keywords: ["Asia", "Southeast Asia", "fireworks", "Chinese New Year", "Lunar New Year", "CNY"],
     videos: [
-      { src: "/videos/singapore/1.mp4", poster: "/videos/singapore/1.jpg", uploaded: "2026-12-22T16:05:28Z", seconds: 26, caption: "Lunar New Year fireworks, 28 February 2026" },
+      { src: "/videos/singapore/1.mp4", poster: "/videos/singapore/1.jpg", uploaded: "2026-12-22T16:05:28Z", seconds: 26, caption: "Lunar New Year fireworks, 2026" },
     ],
   },
 ];
