@@ -134,6 +134,13 @@ body {
   color: #0A0B0E;
   transform: translateX(4px);
 }
+/* Gold on every screen: for a page's one main button. */
+.btn-luxury-cta.btn-gold {
+  background: linear-gradient(135deg, #F9F1DC 0%, #E5A93C 55%, #B8860B 100%);
+  border-color: rgba(229, 169, 60, 0.9);
+  color: #0A0B0E;
+}
+.btn-luxury-cta.btn-gold .btn-icon { color: #0A0B0E; }
 .btn-luxury-cta:active {
   transform: translateY(0);
   box-shadow: 0 2px 10px rgba(229, 169, 60, 0.3);
@@ -209,6 +216,17 @@ body {
   0% { box-shadow: 0 0 0 0 rgba(246, 190, 57, 0.6), 0 0 14px rgba(246, 190, 57, 0.8); }
   100% { box-shadow: 0 0 0 16px rgba(246, 190, 57, 0), 0 0 14px rgba(246, 190, 57, 0.8); }
 }
+/* "You are here" on the not-found page. */
+.lost-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: #f6be39;
+  animation: globePulse 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .lost-dot { animation: none; } }
 /* Label position: --dx is the gap from the dot's centre to the label's near
    edge, --dy its nudge up or down; set per frame by GlobeVideos. */
 .globe-hot-label {
