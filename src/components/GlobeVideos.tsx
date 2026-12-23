@@ -1025,7 +1025,6 @@ function ClipCarousel({ videos, clip, setClip, muted, playing, onPlaying, onShap
               active={k === clip}
               // The clip being left keeps its picture until it is out of sight.
               shown={k === clip || k === settledClip}
-              loop={n === 1}
               muted={muted}
               playing={playing}
               onPlaying={onPlaying}
@@ -1044,8 +1043,8 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlaying, onShape, view, smooth }: {
-  src?: string; poster?: string; active: boolean; shown: boolean; loop: boolean; muted: boolean;
+function ClipPlayer({ src, poster, active, shown, muted, playing, onPlaying, onShape, view, smooth }: {
+  src?: string; poster?: string; active: boolean; shown: boolean; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
   onShape: (ratio: number) => void;
   view: { s: number; x: number; y: number }; smooth: boolean;
@@ -1105,7 +1104,6 @@ function ClipPlayer({ src, poster, active, shown, loop, muted, playing, onPlayin
           className="absolute inset-0 w-full h-full object-contain"
           src={src}
           muted={muted}
-          loop={loop}
           playsInline
           preload={active ? "metadata" : "none"}
           // Reaching the end also fires "pause"; that is not the visitor pausing.
