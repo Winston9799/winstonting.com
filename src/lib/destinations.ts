@@ -118,13 +118,13 @@ export const DESTINATIONS: Destination[] = [
     lng: 8.23,
     keywords: ["Swiss", "Alps", "Europe"],
     videos: [
+      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", caption: "Matterhorn, Zermatt" },
       {
         src: "/videos/switzerland/1.mp4",
         poster: "/videos/switzerland/1.jpg",
         caption: "Iseltwald",
         keywords: ["Interlaken", "Lake Brienz"],
       },
-      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", caption: "Matterhorn, Zermatt" },
     ],
   },
   {
