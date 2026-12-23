@@ -13,10 +13,10 @@
 //      search engines read them.
 //   3. Give it as many videos as you like; with more than one, the card plays
 //      them in order and shows buttons to switch between them.
-//   4. A city in a country with several cities (Beijing, Chengdu…): one entry per
-//      city, each with country: "China". The country gets one tab. With one city
-//      the tab opens its films straight away; with more, the globe zooms in to
-//      the country and shows a dot per city to choose from.
+//   4. A city such as Beijing or Chengdu: one entry per city, each with
+//      country: "China". Every city has its own tab and dot; the country shows
+//      as a small line on the film. (To put a country's cities behind one tab
+//      instead, see ONE_TAB_COUNTRIES at the end of this file.)
 //   5. Optional: keywords — other words people might type in the site search
 //      to find it (cities, landmarks, other spellings). Every video is in the
 //      search automatically. A video can carry its own keywords too (a town or
@@ -41,7 +41,7 @@ export type Destination = {
   id: string;
   /** Name shown on the globe, the buttons and the card. */
   name: string;
-  /** Entries with the same country share one tab (see step 4 above). */
+  /** The country a city is in: small line above its name (see step 4 above). */
   country?: string;
   /** Small line above the title, e.g. the city or region. */
   subtitle?: string;
@@ -191,15 +191,20 @@ export const DESTINATIONS: Destination[] = [
 ];
 
 // ─── TABS ────────────────────────────────────────────────────────────────────
-// One per country (or stand-alone place), in list order. `places` are positions
-// in DESTINATIONS; `films` counts them all.
+// One per place, in list order. The cities of a country named here share one
+// tab instead: it zooms the globe in to the country, with a dot per city to
+// choose from. Meant for when a country has so many that the row gets too long.
+const ONE_TAB_COUNTRIES: string[] = [];
+
+// `places` are positions in DESTINATIONS; `films` counts them all.
 export type DestinationGroup = { id: string; name: string; places: number[]; films: number };
 
 export const GROUPS: DestinationGroup[] = [];
 DESTINATIONS.forEach((d, i) => {
-  const name = d.country ?? d.name;
-  let g = GROUPS.find((x) => x.name === name);
-  if (!g) GROUPS.push((g = { id: d.country ? name.toLowerCase().replace(/[^a-z0-9]+/g, "-") : d.id, name, places: [], films: 0 }));
+  const shared = d.country && ONE_TAB_COUNTRIES.includes(d.country) ? d.country : null;
+  const id = shared ? shared.toLowerCase().replace(/[^a-z0-9]+/g, "-") : d.id;
+  let g = GROUPS.find((x) => x.id === id);
+  if (!g) GROUPS.push((g = { id, name: shared ?? d.name, places: [], films: 0 }));
   g.places.push(i);
   g.films += d.videos.length;
 });
