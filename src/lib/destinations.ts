@@ -9,6 +9,8 @@
 //   2. Add an entry below. lat/lng is where the hotspot sits: the capital or
 //      the place the videos were shot (look it up on Google Maps: right-click,
 //      the first line is "lat, lng").
+//      Every video needs `uploaded` (today's date) and `seconds` (its length):
+//      search engines read them.
 //   3. Give it as many videos as you like; with more than one, the card plays
 //      them in order and shows buttons to switch between them.
 //   4. Optional: keywords — other words people might type in the site search
@@ -21,6 +23,9 @@ export type DestinationVideo = {
   src: string;
   /** Still image shown while the video loads. */
   poster?: string;
+  /** When it went on the site, and its length: for search engines (videoSchema.ts). */
+  uploaded: string;
+  seconds: number;
   /** Short caption for this clip, e.g. "Gamla Stan at dusk". */
   caption?: string;
   /** Search words for this clip only (the place's keywords cover all its clips). */
@@ -74,7 +79,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 18.07,
     keywords: ["aurora", "Scandinavia", "Nordic", "Europe"],
     videos: [
-      { src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg", caption: "Northern lights" },
+      { src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 25, caption: "Northern lights" },
     ],
   },
   {
@@ -86,16 +91,18 @@ export const DESTINATIONS: Destination[] = [
     lng: 11.0,
     keywords: ["Italia", "Europe"],
     videos: [
-      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", caption: "Venice", keywords: ["Venezia", "gondola"] },
+      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", uploaded: "2026-12-21T13:27:51Z", seconds: 59, caption: "Venice", keywords: ["Venezia", "gondola"] },
       {
         src: "/videos/italy/2.mp4",
         poster: "/videos/italy/2.jpg",
+        uploaded: "2026-12-22T00:30:23Z", seconds: 58,
         caption: "Cinque Terre",
         keywords: ["Manarola", "Vernazza", "Riomaggiore", "Liguria"],
       },
       {
         src: "/videos/italy/3.mp4",
         poster: "/videos/italy/3.jpg",
+        uploaded: "2026-12-22T00:30:23Z", seconds: 59,
         caption: "Leaning Tower and Cathedral, Pisa",
         keywords: ["Tuscany", "Toscana", "Piazza dei Miracoli"],
       },
@@ -108,7 +115,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 12.4539,
     keywords: ["Vatican", "St. Peter's Basilica", "Saint Peter", "Rome", "Roma", "Swiss Guard", "Europe"],
     videos: [
-      { src: "/videos/vatican/1.mp4", poster: "/videos/vatican/1.jpg", caption: "St. Peter's Basilica" },
+      { src: "/videos/vatican/1.mp4", poster: "/videos/vatican/1.jpg", uploaded: "2026-12-22T00:30:23Z", seconds: 35, caption: "St. Peter's Basilica" },
     ],
   },
   {
@@ -118,10 +125,11 @@ export const DESTINATIONS: Destination[] = [
     lng: 8.23,
     keywords: ["Swiss", "Alps", "Europe"],
     videos: [
-      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", caption: "Matterhorn, Zermatt" },
+      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", uploaded: "2026-12-21T13:34:35Z", seconds: 59, caption: "Matterhorn, Zermatt" },
       {
         src: "/videos/switzerland/1.mp4",
         poster: "/videos/switzerland/1.jpg",
+        uploaded: "2026-12-21T13:27:51Z", seconds: 49,
         caption: "Iseltwald",
         keywords: ["Interlaken", "Lake Brienz"],
       },
@@ -134,9 +142,9 @@ export const DESTINATIONS: Destination[] = [
     lng: 2.4,
     keywords: ["Europe"],
     videos: [
-      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", caption: "Mont-Saint-Michel", keywords: ["Normandy"] },
-      { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", caption: "Eiffel Tower by day, Paris" },
-      { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", caption: "Eiffel Tower by night, Paris" },
+      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", uploaded: "2026-12-21T13:13:23Z", seconds: 45, caption: "Mont-Saint-Michel", keywords: ["Normandy"] },
+      { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 31, caption: "Eiffel Tower by day, Paris" },
+      { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 29, caption: "Eiffel Tower by night, Paris" },
     ],
   },
   {
@@ -147,7 +155,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 28.98,
     keywords: ["Turkey", "Turkiye", "cats", "Bosphorus"],
     videos: [
-      { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", caption: "The cats of Istanbul" },
+      { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", uploaded: "2026-12-21T13:38:37Z", seconds: 50, caption: "The cats of Istanbul" },
     ],
   },
   {
@@ -158,7 +166,7 @@ export const DESTINATIONS: Destination[] = [
     outsideOpeningView: true,
     keywords: ["Asia", "Southeast Asia", "fireworks", "Chinese New Year", "Lunar New Year", "CNY"],
     videos: [
-      { src: "/videos/singapore/1.mp4", poster: "/videos/singapore/1.jpg", caption: "Lunar New Year fireworks, 28 February 2026" },
+      { src: "/videos/singapore/1.mp4", poster: "/videos/singapore/1.jpg", uploaded: "2026-12-22T16:05:28Z", seconds: 26, caption: "Lunar New Year fireworks, 28 February 2026" },
     ],
   },
 ];
