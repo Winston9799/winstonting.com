@@ -331,6 +331,7 @@ body {
   color: #0a0b0e;
   background: #f6be39;
   box-shadow: 0 0 0 8px rgba(246, 190, 57, 0.2), 0 12px 32px rgba(0, 0, 0, 0.5);
+  will-change: transform; /* own layer, so it stays above a paused video while swiping */
   transition: transform 0.2s, box-shadow 0.2s;
 }
 .globe-play:hover {

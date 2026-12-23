@@ -1033,7 +1033,8 @@ function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlayi
               active={k === clip}
               // The clip being left keeps its picture until it is out of sight.
               shown={k === clip || k === settledClip}
-              preload={k === clip ? "auto" : Math.abs(k - clip) === 1 ? "metadata" : "none"}
+              // Load only once at rest: starting it mid-glide makes the swipe stutter.
+              load={k === clip && k === settledClip}
               videoRef={videoRef}
               muted={muted}
               playing={playing}
@@ -1053,10 +1054,10 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, preload, videoRef, muted, playing, onPlaying, onShape, view, smooth }: {
+function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing, onPlaying, onShape, view, smooth }: {
   src?: string; poster?: string; active: boolean; shown: boolean;
-  /** The shown clip loads as soon as the card opens, so play starts at once. */
-  preload: "auto" | "metadata" | "none";
+  /** Load ahead of the tap, so play starts at once. */
+  load: boolean;
   videoRef: React.RefObject<HTMLVideoElement | null>;
   muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
@@ -1122,7 +1123,10 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, muted, play
           src={src}
           muted={muted}
           playsInline
-          preload={preload}
+          preload={load || run ? "auto" : "none"}
+          // Hidden until it's wanted: while a slide glides, an iPhone draws a
+          // loaded video over its own cover and play button.
+          style={{ visibility: run || started ? "visible" : "hidden" }}
           // Reaching the end also fires "pause"; that is not the visitor pausing.
           onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
           onPlay={() => active && onPlaying(true)}
@@ -1147,7 +1151,7 @@ function ClipPlayer({ src, poster, active, shown, preload, videoRef, muted, play
             draggable={false}
             onLoad={(e) => setShape((r) => r || e.currentTarget.naturalWidth / e.currentTarget.naturalHeight)}
             className="absolute inset-0 w-full h-full object-contain pointer-events-none"
-            style={{ opacity: started ? 0 : 1, transition: started ? "opacity 0.25s ease" : "none" }}
+            style={{ opacity: started ? 0 : 1, transition: started ? "opacity 0.25s ease" : "none", willChange: "opacity" }}
           />
         )}
       </div>
