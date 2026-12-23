@@ -6,6 +6,7 @@
 "use client";
 
 import SectionHeading from "@/components/SectionHeading";
+import { trackFilm, type FilmMoment } from "@/lib/filmTracking";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   DESTINATIONS,
@@ -764,6 +765,7 @@ export default function GlobeVideos() {
                   onPlaying={setPlaying}
                   onShape={setRatio}
                   onMoving={setMoving}
+                  onFilm={(moment, k) => trackFilm(moment, dest, k)}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                 {phone && ratio > 1 && !full && !moving && (
@@ -860,11 +862,12 @@ type Clip = { src?: string; poster?: string };
 // so the card can take the right shape straight away.
 const SHAPES = new Map<string, number>();
 
-function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlaying, onShape, onMoving }: {
+function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlaying, onShape, onMoving, onFilm }: {
   videos: Clip[]; clip: number; setClip: (n: number) => void;
   videoRef: React.RefObject<HTMLVideoElement | null>; muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void; onShape: (ratio: number) => void;
   onMoving: (moving: boolean) => void;
+  onFilm: (moment: FilmMoment, clip: number) => void;
 }) {
   const n = videos.length;
   const boxRef = useRef<HTMLDivElement>(null);
@@ -1070,6 +1073,7 @@ function ClipCarousel({ videos, clip, setClip, videoRef, muted, playing, onPlayi
               playing={playing}
               onPlaying={onPlaying}
               onShape={onShape}
+              onFilm={(moment) => onFilm(moment, k)}
               view={k === clip ? view : UNZOOMED}
               smooth={!touching}
             />
@@ -1084,7 +1088,7 @@ const UNZOOMED = { s: 1, x: 0, y: 0 };
 
 // One clip. Its cover picture is always there, on top of the video, and only
 // fades once the video has a frame to show, so the card never goes black.
-function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing, onPlaying, onShape, view, smooth }: {
+function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing, onPlaying, onShape, onFilm, view, smooth }: {
   src?: string; poster?: string; active: boolean; shown: boolean;
   /** Load ahead of the tap, so play starts at once. */
   load: boolean;
@@ -1092,6 +1096,8 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
   muted: boolean;
   playing: boolean; onPlaying: (playing: boolean) => void;
   onShape: (ratio: number) => void;
+  /** It started, or reached its end: for the view counts. */
+  onFilm: (moment: FilmMoment) => void;
   view: { s: number; x: number; y: number }; smooth: boolean;
 }) {
   const [failed, setFailed] = useState(!src);
@@ -1099,6 +1105,7 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
   const [shape, setShape] = useState(() => SHAPES.get(poster ?? "") ?? 0);
   const ref = useRef<HTMLVideoElement>(null);
   const run = active && playing;
+  const counted = useRef(false);
   useLayoutEffect(() => {
     if (active) videoRef.current = ref.current;
   }, [active, failed, videoRef]);
@@ -1125,6 +1132,7 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
     const v = ref.current;
     return () => {
       setStarted(false);
+      counted.current = false;
       if (v && v.currentTime > 0) v.currentTime = 0;
     };
   }, [shown]);
@@ -1160,9 +1168,16 @@ function ClipPlayer({ src, poster, active, shown, load, videoRef, muted, playing
           // Reaching the end also fires "pause"; that is not the visitor pausing.
           onPause={(e) => active && !e.currentTarget.ended && onPlaying(false)}
           onPlay={() => active && onPlaying(true)}
-          onTimeUpdate={(e) => run && !started && e.currentTarget.currentTime > 0 && setStarted(true)}
+          onTimeUpdate={(e) => {
+            if (!run || started || e.currentTarget.currentTime <= 0) return;
+            setStarted(true);
+            if (!counted.current) onFilm("play");
+            counted.current = true;
+          }}
           // Finished: back to the cover and its play button.
           onEnded={(e) => {
+            onFilm("complete");
+            counted.current = false;
             e.currentTarget.currentTime = 0;
             setStarted(false);
             if (active) onPlaying(false);
