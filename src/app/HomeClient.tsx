@@ -36,16 +36,11 @@ export default function HomeClient() {
         </div>
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 pt-32 pb-16 flex flex-col justify-center min-h-[75vh]">
-          <div className="max-w-3xl space-y-6">
-            <div className="space-y-6">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-semibold text-white tracking-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
-                Winston&rsquo;s Adventure
-              </h1>
-              <p className="text-lg sm:text-xl text-neutral-300 font-medium max-w-2xl leading-relaxed">
-                Short travel films from places around the world. Point to a place on the globe and travel along.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 pt-8">
+          <div>
+            <SectionHeading as="h1" hero title={<>Winston&rsquo;s Adventure</>}>
+              Short travel films from places around the world
+            </SectionHeading>
+            <div className="flex flex-wrap items-center justify-center gap-4 pt-10">
               {/* While the itinerary is hidden, the button leads to the globe instead. */}
               <a className="btn-luxury-cta" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
                 <span>{SHOW_TRIP_PAGES ? "View Itinerary" : "Explore"}</span>
