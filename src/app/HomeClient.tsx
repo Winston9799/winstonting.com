@@ -173,10 +173,10 @@ export default function HomeClient() {
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 text-center">
           <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            The Journey Never Stops
+            Until the Next Journey
           </h2>
           <p className="text-sm text-neutral-300 mt-2">
-            There&rsquo;s always another place worth filming
+            New places, whenever the road leads there
           </p>
         </div>
 
