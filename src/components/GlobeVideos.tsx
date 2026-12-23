@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 "use client";
 
+import SectionHeading from "@/components/SectionHeading";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   DESTINATIONS,
@@ -651,13 +652,10 @@ export default function GlobeVideos() {
     <section className={`relative ${full ? "z-[90]" : "z-10"} py-12 md:py-16 scroll-mt-10 bg-midnight overflow-hidden`} id="globe-videos">
       <div className="max-w-7xl mx-auto px-6 md:px-10">
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            Travel Films
-          </h2>
-          <p className="text-sm text-neutral-400 mt-3">
+          <SectionHeading title="Travel Films">
             <span className="hidden md:inline">Point to a place on the globe to watch it on film</span>
             <span className="md:hidden">Tap a place on the globe to watch it on film</span>
-          </p>
+          </SectionHeading>
         </div>
 
         {/* Places: one rounded track above the globe, like a segmented

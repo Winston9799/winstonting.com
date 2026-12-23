@@ -1,6 +1,7 @@
 // Shown for any address that doesn't exist: the globe, with "You are here" in
 // the middle of the Atlantic. The picture is one still frame of the night globe
 // (public/globe-atlantic.webp), so the page stays light.
+import SectionHeading from "@/components/SectionHeading";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -26,14 +27,9 @@ export default function NotFound() {
         </span>
       </div>
       <div className="absolute inset-x-0 bottom-12 md:bottom-16 px-6 text-center">
-        <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-tight">
-          <span className="bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            Lost at sea
-          </span>
-        </h1>
-        <p className="text-base md:text-lg text-neutral-300 text-balance mt-3 mb-7">
+        <SectionHeading as="h1" title="Lost at sea" className="mb-7">
           This page doesn&rsquo;t exist, but plenty of places do.
-        </p>
+        </SectionHeading>
         {/* A plain link: a full load, so the homepage scrolls to the globe itself. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a className="btn-luxury-cta btn-gold" href="/#globe-videos">

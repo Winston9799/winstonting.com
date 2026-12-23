@@ -2,6 +2,7 @@
 // No form: visitors reach Winston on Instagram. The handle lives in
 // src/lib/socials.ts (INSTAGRAM_HANDLE), shared with the footer.
 // ─────────────────────────────────────────────────────────────────────────────
+import SectionHeading from "@/components/SectionHeading";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/socials";
 
 const CONTACT_HEADING = "Get in Touch";
@@ -26,10 +27,7 @@ export default function ContactClient() {
       />
 
       <main className="relative z-10 max-w-3xl mx-auto px-6 md:px-12 py-24 md:py-32 text-center">
-        <h1 className="text-4xl md:text-5xl font-semibold text-white tracking-tight mb-4">
-          {CONTACT_HEADING}
-        </h1>
-        <p className="text-base md:text-lg text-zinc-400 font-light mb-12">{CONTACT_SUBTEXT}</p>
+        <SectionHeading as="h1" title={CONTACT_HEADING} className="mb-12">{CONTACT_SUBTEXT}</SectionHeading>
 
         <a
           href={INSTAGRAM_URL}
