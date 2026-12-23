@@ -42,7 +42,7 @@ export default function HomeClient() {
             </SectionHeading>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-10">
               {/* While the itinerary is hidden, the button leads to the globe instead. */}
-              <a className="btn-luxury-cta" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
+              <a className="btn-luxury-cta btn-gold" href={SHOW_TRIP_PAGES ? "/trip/chengdu-sep-2026" : "#globe-videos"}>
                 <span>{SHOW_TRIP_PAGES ? "View Itinerary" : "Explore"}</span>
                 <ArrowIcon />
               </a>
