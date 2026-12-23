@@ -159,6 +159,18 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
+    id: "china",
+    name: "China",
+    lat: 39.92,
+    lng: 116.4,
+    outsideOpeningView: true,
+    keywords: ["Beijing", "Peking", "Asia"],
+    videos: [
+      { src: "/videos/china/1.mp4", poster: "/videos/china/1.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 73, caption: "Gubei Water Town, Beijing", keywords: ["Gubei", "Gubeikou", "Miyun", "water town"] },
+      { src: "/videos/china/2.mp4", poster: "/videos/china/2.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 87, caption: "The Forbidden City, Beijing", keywords: ["Forbidden City", "Palace Museum", "Gugong", "Jingshan"] },
+    ],
+  },
+  {
     id: "singapore",
     name: "Singapore",
     lat: 1.29,
