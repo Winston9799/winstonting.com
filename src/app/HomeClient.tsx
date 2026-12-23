@@ -2,6 +2,7 @@
 // Dark/gold rebrand — Hero → Globe videos → About → Explore cards → Hotel showcase.
 // ─────────────────────────────────────────────────────────────────────────────
 // Server component: only HeroBackground and GlobeVideos run in the browser.
+import SectionHeading from "@/components/SectionHeading";
 import GlobeVideos from "@/components/GlobeVideos";
 import HeroBackground from "@/components/HeroBackground";
 import { SHOW_TRIP_PAGES } from "@/lib/features";
@@ -64,13 +65,9 @@ export default function HomeClient() {
       <section className="relative z-10 py-12 md:py-16 bg-midnight" id="about">
         <div className="max-w-3xl mx-auto px-6 md:px-10">
           {/* Two lines on phones ("About" / the name), one line from tablet up. */}
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
-            <span className="block md:inline text-white">About </span>
-            <span className="bg-[linear-gradient(120deg,#f3e7c4_0%,#f6be39_55%,#d4a017_100%)] bg-clip-text text-transparent">
-              Winston&rsquo;s Adventure
-            </span>
-          </h2>
-          <p className="text-sm text-neutral-400 mt-3 text-center">The story behind the films</p>
+          <SectionHeading title={<><span className="block md:inline">About </span>Winston&rsquo;s Adventure</>}>
+            The story behind the films
+          </SectionHeading>
           <div className="mt-8 space-y-5 text-neutral-300 leading-relaxed">
             <p>
               Winston&rsquo;s Adventure is a collection of short travel films from places around the world. No grand
@@ -104,12 +101,9 @@ export default function HomeClient() {
         <div className="absolute top-12 left-1/3 w-96 h-96 bg-gold-500/5 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-6 md:px-10">
           <div className="text-center mb-10">
-            <h2 className="text-3xl md:text-4xl font-semibold tracking-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-              Journals & Exploration
-            </h2>
-            <p className="text-sm text-neutral-400 mt-3">
+            <SectionHeading title="Journals & Exploration">
               Notes from the road, and the next journey worth looking forward to
-            </p>
+            </SectionHeading>
           </div>
           <div className={`grid grid-cols-1 gap-6 ${SHOW_TRIP_PAGES ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
             {[
@@ -172,12 +166,9 @@ export default function HomeClient() {
         </div>
 
         <div className="relative z-10 max-w-7xl w-full mx-auto px-6 md:px-10 text-center">
-          <h2 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight bg-[linear-gradient(120deg,#fff_0%,#f3e7c4_25%,#f6be39_60%,#d4a017_90%)] bg-clip-text text-transparent">
-            Until the Next Journey
-          </h2>
-          <p className="text-sm text-neutral-300 mt-2">
+          <SectionHeading title="Until the Next Journey">
             New places, whenever the road leads there
-          </p>
+          </SectionHeading>
         </div>
 
         <div className="absolute top-0 left-0 right-0 h-40 bg-gradient-to-b from-midnight to-transparent pointer-events-none" />
