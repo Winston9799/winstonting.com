@@ -337,6 +337,77 @@ body {
   transform: scale(1.08);
   box-shadow: 0 0 0 12px rgba(246, 190, 57, 0.25), 0 12px 32px rgba(0, 0, 0, 0.5);
 }
+/* Foot of the video card: place, caption and dots, with the progress line
+   under them. Only the controls catch touches, so swipes pass through. */
+.globe-card-foot {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 4px;
+  pointer-events: none;
+}
+.globe-card.is-full .globe-card-foot {
+  left: max(20px, env(safe-area-inset-left));
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(4px, env(safe-area-inset-bottom));
+}
+/* Its space is always kept, so nothing shifts when it appears. */
+.globe-seek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s;
+}
+.globe-seek.is-on { opacity: 1; visibility: visible; }
+.globe-seek-bar {
+  --p: 0;
+  position: relative;
+  flex: 1;
+  height: 40px; /* easy to grab; the line itself is thin */
+  cursor: pointer;
+  touch-action: none;
+  pointer-events: auto;
+  outline: none;
+}
+.globe-seek-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+}
+.globe-seek-line span {
+  position: absolute;
+  inset: 0;
+  background: #f6be39;
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+.globe-seek-knob {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--p) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: #f6be39;
+  transition: transform 0.2s;
+}
+.globe-seek-bar.is-dragging .globe-seek-knob { transform: scale(1.5); }
+.globe-seek-bar:focus-visible .globe-seek-knob { box-shadow: 0 0 0 4px rgba(246, 190, 57, 0.4); }
+.globe-seek-time {
+  flex: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.8);
+}
 .globe-icon-btn {
   width: 40px;
   height: 40px;
