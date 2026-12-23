@@ -14,9 +14,10 @@
 //   3. Give it as many videos as you like; with more than one, the card plays
 //      them in order and shows buttons to switch between them.
 //   4. A city in a country with several cities (Beijing, Chengdu…): one entry per
-//      city, each with country: "China". The country gets one tab. With one city
-//      the tab opens its films straight away; with more, the globe zooms in to
-//      the country and shows a dot per city to choose from.
+//      city, each with country: "China". With one city, the tab
+//      carries the city's name and opens its films straight away. With more,
+//      they share one tab with the country's name: the globe zooms in to the
+//      country and shows a dot per city to choose from.
 //   5. Optional: keywords — other words people might type in the site search
 //      to find it (cities, landmarks, other spellings). Every video is in the
 //      search automatically. A video can carry its own keywords too (a town or
@@ -203,3 +204,5 @@ DESTINATIONS.forEach((d, i) => {
   g.places.push(i);
   g.films += d.videos.length;
 });
+// A country's only city goes by its own name.
+for (const g of GROUPS) if (g.places.length === 1) g.name = DESTINATIONS[g.places[0]].name;
