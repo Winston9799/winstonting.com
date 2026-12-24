@@ -30,7 +30,7 @@ export type DestinationVideo = {
   /** When it went on the site, and its length: for search engines (videoSchema.ts). */
   uploaded: string;
   seconds: number;
-  /** Short caption for this clip, e.g. "Gamla Stan at dusk". */
+  /** Short caption for this clip, ending in the year: "Gamla Stan at dusk, 2024". */
   caption?: string;
   /** Search words for this clip only (the place's keywords cover all its clips). */
   keywords?: string[];
@@ -85,7 +85,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 18.07,
     keywords: ["aurora", "Scandinavia", "Nordic", "Europe"],
     videos: [
-      { src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 25, caption: "Northern lights" },
+      { src: "/videos/sweden/1.mp4", poster: "/videos/sweden/1.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 25, caption: "Northern lights, 2024" },
     ],
   },
   {
@@ -97,19 +97,19 @@ export const DESTINATIONS: Destination[] = [
     lng: 11.0,
     keywords: ["Italia", "Europe"],
     videos: [
-      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", uploaded: "2026-12-21T13:27:51Z", seconds: 59, caption: "Venice", keywords: ["Venezia", "gondola"] },
+      { src: "/videos/italy/1.mp4", poster: "/videos/italy/1.jpg", uploaded: "2026-12-21T13:27:51Z", seconds: 59, caption: "Venice, 2026", keywords: ["Venezia", "gondola"] },
       {
         src: "/videos/italy/2.mp4",
         poster: "/videos/italy/2.jpg",
         uploaded: "2026-12-22T00:30:23Z", seconds: 58,
-        caption: "Cinque Terre",
+        caption: "Cinque Terre, 2026",
         keywords: ["Manarola", "Vernazza", "Riomaggiore", "Liguria"],
       },
       {
         src: "/videos/italy/3.mp4",
         poster: "/videos/italy/3.jpg",
         uploaded: "2026-12-22T00:30:23Z", seconds: 59,
-        caption: "Leaning Tower and Cathedral, Pisa",
+        caption: "Leaning Tower and Cathedral, Pisa, 2026",
         keywords: ["Tuscany", "Toscana", "Piazza dei Miracoli"],
       },
     ],
@@ -121,7 +121,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 12.4539,
     keywords: ["Vatican", "St. Peter's Basilica", "Saint Peter", "Rome", "Roma", "Swiss Guard", "Europe"],
     videos: [
-      { src: "/videos/vatican/1.mp4", poster: "/videos/vatican/1.jpg", uploaded: "2026-12-22T00:30:23Z", seconds: 35, caption: "St. Peter's Basilica" },
+      { src: "/videos/vatican/1.mp4", poster: "/videos/vatican/1.jpg", uploaded: "2026-12-22T00:30:23Z", seconds: 35, caption: "St. Peter's Basilica, 2026" },
     ],
   },
   {
@@ -131,12 +131,12 @@ export const DESTINATIONS: Destination[] = [
     lng: 8.23,
     keywords: ["Swiss", "Alps", "Europe"],
     videos: [
-      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", uploaded: "2026-12-21T13:34:35Z", seconds: 59, caption: "Matterhorn, Zermatt" },
+      { src: "/videos/switzerland/2.mp4", poster: "/videos/switzerland/2.jpg", uploaded: "2026-12-21T13:34:35Z", seconds: 59, caption: "Matterhorn, Zermatt, 2026" },
       {
         src: "/videos/switzerland/1.mp4",
         poster: "/videos/switzerland/1.jpg",
         uploaded: "2026-12-21T13:27:51Z", seconds: 49,
-        caption: "Iseltwald",
+        caption: "Iseltwald, 2026",
         keywords: ["Interlaken", "Lake Brienz"],
       },
     ],
@@ -148,9 +148,9 @@ export const DESTINATIONS: Destination[] = [
     lng: 2.4,
     keywords: ["Europe"],
     videos: [
-      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", uploaded: "2026-12-21T13:13:23Z", seconds: 45, caption: "Mont-Saint-Michel", keywords: ["Normandy"] },
-      { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 31, caption: "Eiffel Tower by day, Paris" },
-      { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 29, caption: "Eiffel Tower by night, Paris" },
+      { src: "/videos/france/1.mp4", poster: "/videos/france/1.jpg", uploaded: "2026-12-21T13:13:23Z", seconds: 45, caption: "Mont-Saint-Michel, 2026", keywords: ["Normandy"] },
+      { src: "/videos/france/2.mp4", poster: "/videos/france/2.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 31, caption: "Eiffel Tower by day, Paris, 2026" },
+      { src: "/videos/france/3.mp4", poster: "/videos/france/3.jpg", uploaded: "2026-12-21T13:42:24Z", seconds: 29, caption: "Eiffel Tower by night, Paris, 2026" },
     ],
   },
   {
@@ -161,7 +161,7 @@ export const DESTINATIONS: Destination[] = [
     lng: 28.98,
     keywords: ["Turkey", "Turkiye", "cats", "Bosphorus"],
     videos: [
-      { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", uploaded: "2026-12-21T13:38:37Z", seconds: 50, caption: "The cats of Istanbul" },
+      { src: "/videos/istanbul/1.mp4", poster: "/videos/istanbul/1.jpg", uploaded: "2026-12-21T13:38:37Z", seconds: 50, caption: "The cats of Istanbul, 2026" },
     ],
   },
   {
@@ -173,8 +173,8 @@ export const DESTINATIONS: Destination[] = [
     outsideOpeningView: true,
     keywords: ["Peking", "Asia"],
     videos: [
-      { src: "/videos/beijing/1.mp4", poster: "/videos/beijing/1.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 73, caption: "Gubei Water Town", keywords: ["Gubei", "Gubeikou", "Miyun", "water town"] },
-      { src: "/videos/beijing/2.mp4", poster: "/videos/beijing/2.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 87, caption: "The Forbidden City", keywords: ["Forbidden City", "Palace Museum", "Gugong", "Jingshan"] },
+      { src: "/videos/beijing/1.mp4", poster: "/videos/beijing/1.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 73, caption: "Gubei Water Town, 2025", keywords: ["Gubei", "Gubeikou", "Miyun", "water town"] },
+      { src: "/videos/beijing/2.mp4", poster: "/videos/beijing/2.jpg", uploaded: "2026-12-23T15:00:00Z", seconds: 87, caption: "The Forbidden City, 2025", keywords: ["Forbidden City", "Palace Museum", "Gugong", "Jingshan"] },
     ],
   },
   {
@@ -186,7 +186,7 @@ export const DESTINATIONS: Destination[] = [
     outsideOpeningView: true,
     keywords: ["Sichuan", "Asia"],
     videos: [
-      { src: "/videos/chengdu/1.mp4", poster: "/videos/chengdu/1.jpg", uploaded: "2026-12-24T03:00:00Z", seconds: 37, caption: "Panda Valley", keywords: ["panda", "giant panda", "red panda", "Dujiangyan"] },
+      { src: "/videos/chengdu/1.mp4", poster: "/videos/chengdu/1.jpg", uploaded: "2026-12-24T03:00:00Z", seconds: 37, caption: "Panda Valley, 2026", keywords: ["panda", "giant panda", "red panda", "Dujiangyan"] },
     ],
   },
   {
