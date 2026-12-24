@@ -201,6 +201,17 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
+    id: "taiwan",
+    name: "Taiwan",
+    lat: 25.05,
+    lng: 121.55,
+    outsideOpeningView: true,
+    keywords: ["Taipei", "Asia"],
+    videos: [
+      { src: "/videos/taiwan/1.mp4", poster: "/videos/taiwan/1.jpg", uploaded: "2026-12-24T15:30:00Z", seconds: 60, caption: "Shifen Waterfall and Jiufen, 2024", keywords: ["Taipei 101", "lanterns", "tea house"] },
+    ],
+  },
+  {
     id: "singapore",
     name: "Singapore",
     lat: 1.29,
