@@ -190,6 +190,17 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
+    id: "hongkong",
+    name: "Hong Kong",
+    lat: 22.3,
+    lng: 114.17,
+    outsideOpeningView: true,
+    keywords: ["HK", "Asia"],
+    videos: [
+      { src: "/videos/hongkong/1.mp4", poster: "/videos/hongkong/1.jpg", uploaded: "2026-12-24T13:00:00Z", seconds: 33, caption: "Harbour and city lights, 2025", keywords: ["Victoria Harbour", "Kowloon", "tram", "skyline", "night"] },
+    ],
+  },
+  {
     id: "singapore",
     name: "Singapore",
     lat: 1.29,
