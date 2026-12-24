@@ -7,11 +7,15 @@
 // trigger on a pattern like "button_.*" and GA4 reports show one event per
 // button. GA4 event names must be ASCII letters/numbers/underscores, so
 // anything else in a label is dropped.
+//
+// Links to Instagram push "instagram_click" instead, with link_location saying
+// which one was used (the link's data-link-location: about, contact, footer).
 "use client";
 
 import { useEffect } from "react";
 
 const TRACKED_SELECTOR = ".a-cta, .btn-luxury-cta";
+const INSTAGRAM_SELECTOR = 'a[href*="instagram.com/"]';
 // GA4's own event-name length cap.
 const GA4_EVENT_NAME_MAX = 40;
 
@@ -40,6 +44,16 @@ function toEventName(buttonName: string): string {
 export default function ButtonClickTracker() {
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      const instagram = (e.target as HTMLElement)?.closest<HTMLElement>(INSTAGRAM_SELECTOR);
+      if (instagram) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: "instagram_click",
+          link_location: instagram.dataset.linkLocation ?? "other",
+        });
+        return;
+      }
+
       const target = (e.target as HTMLElement)?.closest<HTMLElement>(TRACKED_SELECTOR);
       if (!target) return;
 
