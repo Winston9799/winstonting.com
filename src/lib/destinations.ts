@@ -178,6 +178,18 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
+    id: "chengdu",
+    name: "Chengdu",
+    country: "China",
+    lat: 30.67,
+    lng: 104.07,
+    outsideOpeningView: true,
+    keywords: ["Sichuan", "Asia"],
+    videos: [
+      { src: "/videos/chengdu/1.mp4", poster: "/videos/chengdu/1.jpg", uploaded: "2026-12-24T03:00:00Z", seconds: 37, caption: "Panda Valley", keywords: ["panda", "giant panda", "red panda", "Dujiangyan"] },
+    ],
+  },
+  {
     id: "singapore",
     name: "Singapore",
     lat: 1.29,
