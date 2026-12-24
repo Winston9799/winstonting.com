@@ -79,6 +79,7 @@ export default function HomeClient() {
               one reason only: it was worth filming. Questions about any of them are always welcome on{" "}
               <a
                 href={INSTAGRAM_URL}
+                data-link-location="about"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gold-300 underline underline-offset-4 decoration-gold-300/40 hover:text-gold-400 hover:decoration-gold-400 transition-colors"

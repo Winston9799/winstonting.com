@@ -31,6 +31,7 @@ export default function ContactClient() {
 
         <a
           href={INSTAGRAM_URL}
+          data-link-location="contact"
           target="_blank"
           rel="noopener noreferrer"
           className="group inline-flex items-center gap-4 rounded-2xl border border-zinc-800 bg-[#16171d] px-7 py-5 text-left transition-all duration-300 hover:border-[#d4a017] hover:shadow-[0_0_32px_rgba(212,160,23,0.25)]"

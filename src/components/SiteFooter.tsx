@@ -117,6 +117,7 @@ export default function SiteFooter() {
               <a
                 key={s.name}
                 href={s.href}
+                data-link-location="footer"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.name}
