@@ -134,27 +134,29 @@ export default function SiteFooter() {
           <Sitemap />
         </div>
 
-        {/* ── Disclaimer ── */}
-        <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] max-w-4xl text-xs leading-relaxed text-neutral-400 space-y-3">
-          <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400">Disclaimer</p>
-          <p>
-            This is a personal, non-commercial website. All videos, photographs and writing reflect the
-            author&rsquo;s own travels and views and are shared for personal purposes only. The site has no
-            partnerships, sponsorships, affiliate arrangements or other business relationships with any
-            destination, brand or service that appears on it, and none of its content is paid or promotional.
-          </p>
-          <p>
-            The site uses analytics and search-performance tools to understand how it is used. With your
-            consent, these tools may set cookies and collect usage information such as pages visited,
-            interactions, device and browser type, and approximate location. This information is reviewed only
-            in aggregate to improve the site; it is not sold or used for advertising. You can change your choice
-            at any time under &ldquo;Cookie settings&rdquo; below, or block and delete cookies in your browser
-            settings.
-          </p>
-          <p>
-            Travel details may change and are provided for general interest only. All original content is the
-            property of {COPYRIGHT} and may not be reproduced without permission.
-          </p>
+        {/* ── Disclaimer: two columns on a computer, in line with the links above ── */}
+        <div id="disclaimer" className="scroll-mt-24 pt-8 pb-8 border-b border-white/[0.08] text-xs leading-relaxed text-neutral-400">
+          <p className="font-semibold uppercase tracking-[0.2em] text-neutral-400 mb-3">Disclaimer</p>
+          <div className="grid items-start gap-x-12 gap-y-3 md:grid-cols-2">
+            <p>
+              This is a personal, non-commercial website. All videos, photographs and writing reflect the
+              author&rsquo;s own travels and views and are shared for personal purposes only. The site has no
+              partnerships, sponsorships, affiliate arrangements or other business relationships with any
+              destination, brand or service that appears on it, and none of its content is paid or promotional.
+            </p>
+            <p className="md:col-start-2 md:row-start-1 md:row-span-2">
+              The site uses analytics and search-performance tools to understand how it is used. With your
+              consent, these tools may set cookies and collect usage information such as pages visited,
+              interactions, device and browser type, and approximate location. This information is reviewed only
+              in aggregate to improve the site; it is not sold or used for advertising. You can change your choice
+              at any time under &ldquo;Cookie settings&rdquo; below, or block and delete cookies in your browser
+              settings.
+            </p>
+            <p>
+              Travel details may change and are provided for general interest only. All original content is the
+              property of {COPYRIGHT} and may not be reproduced without permission.
+            </p>
+          </div>
         </div>
 
         {/* ── Bottom bar ── */}
