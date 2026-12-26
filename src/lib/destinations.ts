@@ -212,15 +212,14 @@ export const DESTINATIONS: Destination[] = [
     ],
   },
   {
-    id: "kyoto",
-    name: "Kyoto",
-    country: "Japan",
+    id: "japan",
+    name: "Japan",
     lat: 35.01,
     lng: 135.77,
     outsideOpeningView: true,
     keywords: ["Asia"],
     videos: [
-      { src: "/videos/kyoto/1.mp4", poster: "/videos/kyoto/1.jpg", uploaded: "2026-12-26T04:00:00Z", seconds: 63, caption: "Autumn in Kyoto and Nara, 2023", keywords: ["Arashiyama", "bamboo", "Fushimi Inari", "torii", "Todaiji", "deer", "maple", "autumn leaves"] },
+      { src: "/videos/japan/1.mp4", poster: "/videos/japan/1.jpg", uploaded: "2026-12-26T04:00:00Z", seconds: 63, caption: "Autumn in Kyoto and Nara, 2023", keywords: ["Arashiyama", "bamboo", "Fushimi Inari", "torii", "Todaiji", "deer", "maple", "autumn leaves"] },
     ],
   },
   {
